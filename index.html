@@ -10,237 +10,385 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="apple-touch-icon" href="iconog.png">
     
+    <!-- Fuente ultra redonda y amigable -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+    
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
     <style>
         :root {
-            /* FONDO: Verde salvia muy suave */
-            --bg-app: #D9E2D5;       
+            /* Colores de Tarjetas y Acentos */
+            --bg-white: #FFFFFF;
+            --text-dark: #232220;     
             
-            /* PALETA DE VERDES SUAVES (MATE) */
-            --c-green-btn: #4A6D55;   /* Verde salvia oscuro mate para el BOTÓN */
-            --c-green-light: #8DA391; /* Verde grisáceo claro para el CÍRCULO */
-            --c-green-dark: #2C332D;  /* Texto oscuro profesional */
+            /* Colores Pastel para las tarjetas Quick */
+            --c-pink-bg: #FFE2DE;     --c-pink-txt: #D95D56;
+            --c-purple-bg: #E8E2FF;   --c-purple-txt: #8C6CE6;
+            --c-green-bg: #E1F2E6;    --c-green-txt: #4CAF50;
+            --c-yellow-bg: #FFF1CA;   --c-yellow-txt: #E6A822;
             
-            --c-white: #FFFFFF;
-            --shadow-btn: 0 8px 20px rgba(74, 109, 85, 0.12);
+            --c-brand-yellow: #FFB800;
+            
+            --radius-xl: 32px;
+            --radius-lg: 24px;
+            
+            /* Variables de Texto Global (Cambian con la clase del body) */
+            --global-text: var(--text-dark);
+            --global-muted: #8A867D;
+            --shadow-premium: 0 12px 32px -4px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; font-family: 'Nunito', sans-serif; }
 
         body {
-            background-color: var(--bg-app); 
-            color: var(--c-green-dark);
+            background-color: #EAE6E1; 
+            color: var(--global-text);
             min-height: 100vh;
+            padding-bottom: 40px; 
+            overflow-x: hidden;
+            transition: color 1s ease;
         }
 
+        /* Temas Dinámicos del Body */
+        body.theme-light { --global-text: #232220; --global-muted: #6B6862; }
+        body.theme-dark { --global-text: #F4F3F0; --global-muted: #D0D0D0; }
+
+        /* --- FONDO ANIMADO SÚPER DETALLADO --- */
+        .weather-bg {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; transition: background 1.5s ease;
+            overflow: hidden;
+        }
+
+        .weather-bg.sunrise { background: linear-gradient(180deg, #A8C0FF 0%, #FFD3B6 100%); }
+        .weather-bg.day { background: linear-gradient(180deg, #8FD3F4 0%, #E2F2FC 100%); }
+        .weather-bg.sunset { background: linear-gradient(180deg, #9795F0 0%, #FBC8D4 100%); }
+        .weather-bg.night { background: linear-gradient(180deg, #1A1926 0%, #2B2A3D 100%); }
+        .weather-bg.rain { background: linear-gradient(180deg, #4A5668 0%, #2A3644 100%); }
+
+        .w-sun {
+            position: absolute; border-radius: 50%;
+            transition: all 2s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+        }
+        .weather-bg.sunrise .w-sun {
+            opacity: 1; width: 400px; height: 400px; bottom: -150px; left: 50%; transform: translateX(-50%);
+            background: radial-gradient(circle, rgba(255, 154, 158, 0.8) 0%, rgba(255, 154, 158, 0) 70%);
+        }
+        .weather-bg.day .w-sun {
+            opacity: 1; width: 500px; height: 500px; top: -150px; right: -150px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 70%);
+        }
+        .weather-bg.sunset .w-sun {
+            opacity: 1; width: 350px; height: 350px; bottom: 5%; right: -100px;
+            background: radial-gradient(circle, rgba(255, 117, 140, 0.8) 0%, rgba(255, 117, 140, 0) 70%);
+        }
+
+        .w-clouds {
+            position: absolute; top: 5%; left: 0; width: 200%; height: 250px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 25" xmlns="http://www.w3.org/2000/svg"><path fill="%23ffffff" fill-opacity="0.6" d="M10 20 a5 5 0 0 1 10 0 a7 7 0 0 1 14 0 a5 5 0 0 1 10 0 q -17 -5 -34 0 z" /><path fill="%23ffffff" fill-opacity="0.4" d="M50 15 a6 6 0 0 1 12 0 a8 8 0 0 1 16 0 a6 6 0 0 1 12 0 q -20 -5 -40 0 z" /></svg>') repeat-x;
+            background-size: 50% 100%; animation: drift 40s linear infinite; opacity: 0; transition: opacity 1.5s; pointer-events: none;
+        }
+        @keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .weather-bg.sunrise .w-clouds, .weather-bg.day .w-clouds, .weather-bg.sunset .w-clouds { opacity: 1; }
+        .weather-bg.sunrise .w-clouds { filter: sepia(0.3) hue-rotate(-20deg); opacity: 0.8; }
+        .weather-bg.sunset .w-clouds { filter: sepia(0.5) hue-rotate(-30deg) saturate(1.5); opacity: 0.8; }
+
+        .w-stars {
+            position: absolute; top:0; left:0; width: 100%; height: 100%;
+            background-image:
+                radial-gradient(2px 2px at 15% 25%, #fff, transparent),
+                radial-gradient(2.5px 2.5px at 75% 15%, #fff, transparent),
+                radial-gradient(1.5px 1.5px at 45% 55%, #fff, transparent),
+                radial-gradient(2px 2px at 85% 70%, #fff, transparent),
+                radial-gradient(2px 2px at 25% 85%, #fff, transparent);
+            opacity: 0; animation: twinkle 4s infinite alternate ease-in-out; transition: opacity 1.5s;
+        }
+        .weather-bg.night .w-stars { opacity: 0.8; }
+
+        .w-rain {
+            position: absolute; top:0; left:0; width: 100%; height: 100%;
+            background-image: repeating-linear-gradient(-15deg, transparent, transparent 18px, rgba(255,255,255,0.2) 18px, rgba(255,255,255,0.2) 20px);
+            background-size: 100% 200%; animation: pour 0.7s linear infinite; opacity: 0; transition: opacity 1.5s;
+        }
+        .weather-bg.rain .w-rain { opacity: 1; }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
         .mobile-container {
-            width: 100%; max-width: 600px; min-height: 100vh;
-            margin: 0 auto; 
-            padding: calc(env(safe-area-inset-top, 40px) + 20px) 24px calc(env(safe-area-inset-bottom, 34px) + 30px) 24px;
-            display: flex; flex-direction: column; gap: 16px;
+            width: 100%; max-width: 600px; min-height: 100vh; margin: 0 auto; 
+            padding: calc(env(safe-area-inset-top, 40px) + 20px) 24px 20px 24px;
+            display: flex; flex-direction: column; gap: 26px;
         }
 
         /* HEADER */
-        .top-nav {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 5px;
-        }
-        .greeting-box { display: flex; flex-direction: column; }
-        .greeting { font-size: 2rem; font-weight: 800; letter-spacing: -1px; }
-        .date-display { font-size: 0.85rem; font-weight: 600; opacity: 0.6; text-transform: lowercase; }
-
-        .profile-pic { 
-            width: 58px; height: 58px; border-radius: 20px; overflow: hidden; 
-            cursor: pointer; background: var(--c-white); padding: 2px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-        }
-        .profile-pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; }
-
-        .icon-circle {
-            width: 55px; height: 55px; 
-            background: var(--c-green-light); 
-            color: var(--c-white);            
-            border-radius: 50%; 
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.4rem; 
-            flex-shrink: 0;
-        }
-
-        /* TARJETAS HORIZONTALES */
-        .full-card {
-            background: var(--c-green-btn); 
-            border-radius: 28px;
-            padding: 20px;
-            color: var(--c-white); 
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            box-shadow: var(--shadow-btn);
-            transition: 0.2s;
-        }
-        .full-card:active { transform: scale(0.97); }
-
-        .card-info { display: flex; flex-direction: column; }
-        .card-label { font-size: 0.8rem; font-weight: 600; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px; }
-        .card-val { font-size: 1.1rem; font-weight: 800; margin-top: 2px; line-height: 1.2; }
-
-        /* GRID DE TARJETAS */
-        .explore-grid {
-            display: grid; 
-            grid-template-columns: repeat(2, 1fr); 
-            gap: 16px;
-        }
+        .top-nav { display: flex; justify-content: space-between; align-items: center; }
+        .greeting { font-size: 2.2rem; font-weight: 900; letter-spacing: -0.8px; line-height: 1.1; }
         
-        .green-widget {
-            background: var(--c-green-btn); 
-            border-radius: 24px;
-            padding: 24px 15px;
-            display: flex; flex-direction: column; align-items: center; text-align: center;
-            text-decoration: none; 
-            color: var(--c-white); 
-            transition: 0.2s;
-            box-shadow: var(--shadow-btn);
+        .profile-pic { 
+            width: 52px; height: 52px; border-radius: 50%; overflow: hidden; 
+            cursor: pointer; background: var(--bg-white);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: var(--shadow-premium); border: 2px solid rgba(255,255,255,0.6);
         }
-        .green-widget:active { transform: scale(0.95); }
-        .green-widget .icon-circle { margin-bottom: 12px; }
+        .profile-pic:active { transform: scale(0.92); }
+        .profile-pic img { width: 100%; height: 100%; object-fit: cover; }
 
-        .widget-title { font-size: 0.85rem; font-weight: 700; color: rgba(255,255,255,0.9); text-transform: uppercase; letter-spacing: 0.5px; }
-        .widget-val { font-size: 1.3rem; font-weight: 800; margin-top: 4px; }
-
-        /* WIDGET CONTADOR ABAJO */
-        .counter-card {
-            background: var(--c-green-btn); 
-            border-radius: 28px;
-            padding: 24px;
-            color: var(--c-white); 
-            box-shadow: var(--shadow-btn);
-            text-align: center;
-            display: flex;
-            justify-content: center;
-            margin-top: 10px;
+        /* --- TARJETA HERO (AGENDA DETALLADA) --- */
+        .hero-card {
+            border-radius: var(--radius-xl); padding: 32px 24px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; gap: 12px; position: relative; overflow: hidden; text-decoration: none;
+            box-shadow: var(--shadow-premium); margin-top: 5px;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 1s ease, color 1s ease;
         }
-        .counter-card .card-info { align-items: center; }
+        .hero-card:active { transform: scale(0.97); }
 
-        /* MODAL */
+        .hero-card.sunrise { background: linear-gradient(180deg, #A8C0FF 0%, #FFD3B6 100%); color: var(--text-dark); }
+        .hero-card.day { background: linear-gradient(180deg, #8FD3F4 0%, #E2F2FC 100%); color: var(--text-dark); }
+        .hero-card.sunset { background: linear-gradient(180deg, #9795F0 0%, #FBC8D4 100%); color: var(--text-dark); }
+        .hero-card.night { background: linear-gradient(180deg, #16143C 0%, #2A2760 100%); color: #FFFFFF; }
+        .hero-card.rain { background: linear-gradient(180deg, #4A5668 0%, #2A3644 100%); color: #FFFFFF; }
+        
+        .hero-title { font-size: 1.45rem; font-weight: 800; z-index: 2; display: flex; align-items: center; gap: 8px; color: inherit; }
+        .hero-subtitle { font-size: 0.95rem; font-weight: 600; z-index: 2; line-height: 1.4; color: inherit; opacity: 0.88; max-width: 90%; }
+        .hero-icon { font-size: 4.2rem; margin-top: 8px; z-index: 2; color: inherit; opacity: 0.95; transition: transform 0.5s ease; }
+        .hero-card:hover .hero-icon { transform: scale(1.05); }
+
+        .hero-bg-shapes { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .card-rain-fx, .card-stars-fx, .card-sun-fx, .card-clouds-fx { opacity: 0; transition: opacity 1s; position: absolute; }
+        
+        .hero-card.rain .card-rain-fx { opacity: 1; top:0; left:0; width: 100%; height: 100%; background-image: repeating-linear-gradient(-20deg, transparent, transparent 12px, rgba(255,255,255,0.15) 12px, rgba(255,255,255,0.15) 14px); background-size: 100% 200%; animation: pour 0.5s linear infinite; }
+        .hero-card.night .card-stars-fx { opacity: 1; top:0; left:0; width: 100%; height: 100%; background-image: radial-gradient(2px 2px at 20% 35%, #fff, transparent), radial-gradient(2px 2px at 80% 65%, #fff, transparent), radial-gradient(1.5px 1.5px at 50% 25%, #fff, transparent); animation: twinkle 2.5s infinite alternate ease-in-out; }
+        .hero-card.day .card-sun-fx, .hero-card.sunrise .card-sun-fx, .hero-card.sunset .card-sun-fx { opacity: 1; right: -25px; bottom: -35px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%); }
+        .hero-card.day .card-clouds-fx, .hero-card.sunrise .card-clouds-fx, .hero-card.sunset .card-clouds-fx { opacity: 1; bottom: 0; left: 0; width: 100%; height: 40%; background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 50" xmlns="http://www.w3.org/2000/svg"><path fill="%23FFFFFF" opacity="0.2" d="M0 50 Q 25 20 50 50 T 100 50 L 100 50 L 0 50 Z"/></svg>') no-repeat bottom; background-size: cover; }
+
+        /* GRID QUICK ACCESS (ESTRUCTURA FIJA ORIGINAL) */
+        .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        
+        .stat-card {
+            border-radius: var(--radius-xl); padding: 24px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            text-decoration: none; color: var(--text-dark); 
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            min-height: 145px; box-shadow: var(--shadow-premium);
+            overflow: hidden; /* Evita que contenido largo rompa la caja */
+        }
+        .stat-card:active { transform: scale(0.95); }
+        
+        .q-pink { background: var(--c-pink-bg); } .q-pink .st-icon { color: var(--c-pink-txt); }
+        .q-purple { background: var(--c-purple-bg); } .q-purple .st-icon { color: var(--c-purple-txt); }
+        .q-green { background: var(--c-green-bg); } .q-green .st-icon { color: var(--c-green-txt); }
+        .q-yellow { background: var(--c-yellow-bg); } .q-yellow .st-icon { color: var(--c-yellow-txt); }
+
+        .st-header { display: flex; align-items: center; gap: 12px; }
+        .st-icon { 
+            width: 40px; height: 40px; border-radius: 14px; background: rgba(255,255,255,0.6); 
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+        }
+        .st-title { font-size: 1.05rem; font-weight: 800; opacity: 0.8; }
+        
+        .st-val { 
+            font-size: 2.4rem; font-weight: 900; letter-spacing: -1px; margin-top: 16px; 
+            line-height: 1.1; color: var(--text-dark); 
+            white-space: nowrap; /* Fuerza a una sola línea */
+            transition: font-size 0.2s ease; /* Transición suave si encogemos el texto */
+        }
+
+        /* NÚMERO GIGANTE CENTRAL (AL FONDO) */
+        .big-number-section { text-align: center; display: flex; flex-direction: column; gap: 4px; margin: 15px 0 5px 0; }
+        .big-number-section .val { font-size: 6.5rem; font-weight: 800; line-height: 1; letter-spacing: -4px; }
+        .big-number-section .lbl { font-size: 0.95rem; font-weight: 700; color: var(--global-muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+        /* MODAL DE AJUSTES */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(44, 51, 45, 0.5); backdrop-filter: blur(4px); z-index: 100;
-            display: none; justify-content: center; align-items: flex-end;
+            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 100; display: flex; justify-content: center; align-items: flex-end;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
         }
-        .modal-overlay.active { display: flex; }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        
         .modal-content {
-            background: var(--c-white); border-radius: 32px 32px 0 0; width: 100%; padding: 30px 24px 40px 24px;
-            display: flex; flex-direction: column; gap: 12px; text-align: center;
+            background: var(--bg-white); border-radius: 36px 36px 0 0; width: 100%; padding: 20px 24px 40px 24px;
+            display: flex; flex-direction: column; gap: 16px;
+            transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            color: var(--text-dark);
         }
+        body.theme-dark .modal-content { background: #252438; color: #FFFFFF; }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+
+        .modal-handle { width: 40px; height: 5px; background: rgba(128, 128, 128, 0.3); border-radius: 10px; margin: 0 auto 10px auto; }
+        .modal-title { text-align: left; font-size: 1.35rem; font-weight: 800; margin-bottom: 4px; }
+
         .sys-btn {
-            background: var(--bg-app); padding: 16px; border-radius: 18px; 
-            color: var(--c-green-btn); font-size: 1rem; font-weight: 700; border: none; cursor: pointer;
+            background: rgba(128, 128, 128, 0.1); padding: 18px 20px; border-radius: 20px; 
+            color: inherit; font-size: 1rem; font-weight: 700; border: none; 
+            text-align: left; cursor: pointer; display: flex; align-items: center; gap: 14px;
+            transition: background 0.2s ease;
         }
-        .btn-cancel { background: transparent; color: #DC2626; margin-top: 5px; font-weight: 700; }
+        .sys-btn i { font-size: 1.25rem; color: var(--c-brand-yellow); }
+        .sys-btn:active { background: rgba(128, 128, 128, 0.2); }
+        
+        .btn-cancel { 
+            background: var(--c-pink-bg); color: var(--c-pink-txt);
+            text-align: center; justify-content: center; font-weight: 800; margin-top: 8px;
+        }
     </style>
 </head>
-<body>
+<body id="bodyTag">
+
+    <!-- FONDO ANIMADO SÚPER DETALLADO -->
+    <div id="weatherBg" class="weather-bg day">
+        <div class="w-sun"></div>
+        <div class="w-clouds"></div>
+        <div class="w-stars"></div>
+        <div class="w-rain"></div>
+    </div>
 
     <div class="mobile-container">
         
+        <!-- HEADER -->
         <header class="top-nav">
-            <div class="greeting-box">
-                <div class="greeting">Hola, Genaro</div>
-                <div class="date-display" id="dateDisplay">Cargando...</div>
-            </div>
+            <div class="greeting">Hola, Genaro</div>
             <div class="profile-pic" onclick="toggleModal(true)">
                 <img src="iconog.png" alt="Perfil">
             </div>
         </header>
 
-        <a href="horario.html" class="full-card">
-            <div class="icon-circle"><i class="fa-regular fa-clock"></i></div>
-            <div class="card-info">
-                <div class="card-label" id="scheduleLabel">Agenda Actual</div>
-                <div class="card-val" id="scheduleData">Sincronizando...</div>
+        <!-- AGENDA (HERO CARD DINÁMICA DETALLADA) -->
+        <a href="horario.html" class="hero-card day" id="heroCard">
+            <div class="hero-title" id="scheduleLabel">Cargando tu día...</div>
+            <div class="hero-subtitle" id="scheduleData">Sincronizando datos...</div>
+            <i class="fa-solid fa-sun hero-icon" id="heroIcon"></i>
+            
+            <div class="hero-bg-shapes">
+                <div class="card-sun-fx"></div>
+                <div class="card-clouds-fx"></div>
+                <div class="card-stars-fx"></div>
+                <div class="card-rain-fx"></div>
             </div>
         </a>
 
-        <div class="explore-grid">
-            <a href="ahorro.html" class="green-widget">
-                <div class="icon-circle"><i class="fa-solid fa-coins"></i></div>
-                <div class="widget-title">Capital</div>
-                <div class="widget-val" id="moneyData">$0</div>
+        <!-- GRID WIDGETS PASTEL -->
+        <div class="quick-grid">
+            <a href="ahorro.html" class="stat-card q-pink">
+                <div class="st-header"><div class="st-icon"><i class="fa-solid fa-wallet"></i></div><div class="st-title">Capital</div></div>
+                <div class="st-val" id="moneyData">$0</div>
             </a>
-
-            <a href="meta.html" class="green-widget">
-                <div class="icon-circle"><i class="fa-solid fa-bullseye"></i></div>
-                <div class="widget-title">Metas</div>
-                <div class="widget-val" id="metaData">0%</div>
+            <a href="meta.html" class="stat-card q-purple">
+                <div class="st-header"><div class="st-icon"><i class="fa-solid fa-bullseye"></i></div><div class="st-title">Metas</div></div>
+                <div class="st-val" id="metaData">0%</div>
             </a>
-
-            <a href="salud.html" class="green-widget">
-                <div class="icon-circle"><i class="fa-solid fa-heart-pulse"></i></div>
-                <div class="widget-title">Salud</div>
-                <div class="widget-val" id="healthData">0 regs</div>
+            <a href="salud.html" class="stat-card q-green">
+                <div class="st-header"><div class="st-icon"><i class="fa-solid fa-leaf"></i></div><div class="st-title">Salud</div></div>
+                <div class="st-val" id="healthData">0</div>
             </a>
-
-            <a href="notas.html" class="green-widget">
-                <div class="icon-circle"><i class="fa-solid fa-box-archive"></i></div>
-                <div class="widget-title">Notas</div>
-                <div class="widget-val" id="notesData">0 logs</div>
+            <a href="notas.html" class="stat-card q-yellow">
+                <div class="st-header"><div class="st-icon"><i class="fa-solid fa-book-open"></i></div><div class="st-title">Bóveda</div></div>
+                <div class="st-val" id="notesData">0</div>
             </a>
         </div>
 
-        <div class="counter-card">
-            <div class="card-info">
-                <div class="card-label">Días desde el 15 de Abril de 2026</div>
-                <div class="card-val" id="daysCounter" style="font-size: 1.3rem;">0 días</div>
+        <!-- GRAN CONTADOR CENTRAL -->
+        <div class="big-number-section">
+            <div class="val" id="daysCounter">0</div>
+            <div class="lbl">
+                Días desde el 15 de abril de 2026 
+                <i class="fa-solid fa-heart" style="color: var(--c-brand-yellow);"></i>
             </div>
         </div>
 
-        <div class="modal-overlay" id="backupModal" onclick="checkCloseModal(event)">
-            <div class="modal-content" onclick="event.stopPropagation()">
-                <h3 style="margin-bottom: 10px; font-weight: 800; color: var(--c-green-dark);">Ajustes</h3>
-                <button class="sys-btn" onclick="exportBackup()">Descargar Respaldo</button>
-                <label class="sys-btn">
-                    <span>Restaurar Datos</span>
-                    <input type="file" style="display: none;" accept=".json" onchange="importBackup(event)">
-                </label>
-                <button class="btn-cancel" onclick="toggleModal(false)">Cerrar</button>
-            </div>
+    </div>
+
+    <!-- MODAL DE AJUSTES -->
+    <div class="modal-overlay" id="backupModal" onclick="checkCloseModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-handle"></div>
+            <div class="modal-title">Ajustes del Sistema</div>
+            <button class="sys-btn" onclick="exportBackup()"><i class="fa-solid fa-cloud-arrow-down"></i> Descargar Respaldo Local</button>
+            <label class="sys-btn"><i class="fa-solid fa-cloud-arrow-up"></i> Restaurar desde Archivo<input type="file" style="display: none;" accept=".json" onchange="importBackup(event)"></label>
+            <div class="sys-btn btn-cancel" onclick="toggleModal(false)">Cerrar</div>
         </div>
     </div>
 
     <script>
-        // HORARIOS (s = inicio decimal, d = duración)
         const scheduleDB = {
-            1: [{ s: 7.5, d: 6, n: "Trabajo" }, { s: 18, d: 1, n: "Ecuaciones Dif." }], 
-            2: [{ s: 7.5, d: 5.5, n: "Trabajo" }, { s: 14, d: 2, n: "POO" }, { s: 18, d: 2, n: "Ecuaciones Dif." }], 
-            3: [{ s: 7.5, d: 6, n: "Trabajo" }], 
-            4: [
-                { s: 7.5, d: 6, n: "Trabajo (T1)" }, 
-                { s: 17, d: 2, n: "POO" }, 
-                { s: 18, d: 4, n: "Trabajo (T2)" }, 
-                { s: 19, d: 2, n: "Ecuaciones Dif." }
-            ], 
-            5: [{ s: 7.5, d: 5.5, n: "Trabajo" }, { s: 14, d: 1, n: "POO" }], 
-            6: [{ s: 7.5, d: 7, n: "Trabajo" }] 
+            1: [{ s: 8, d: 3, n: "Escuela" }, { s: 12, d: 4, n: "Trabajo" }], 
+            2: [{ s: 8, d: 3, n: "Escuela" }, { s: 12, d: 4, n: "Trabajo" }], 
+            3: [{ s: 8, d: 3, n: "Escuela" }, { s: 12, d: 4, n: "Trabajo" }], 
+            4: [{ s: 8, d: 3, n: "Escuela" }, { s: 12, d: 4, n: "Trabajo" }], 
+            5: [{ s: 8, d: 3, n: "Escuela" }, { s: 12, d: 4, n: "Trabajo" }], 
+            6: [{ s: 7.5, d: 14.5, n: "Trabajo Intenso" }], 
+            0: [] 
         };
 
         document.addEventListener('DOMContentLoaded', () => {
-            updateDate();
             loadDashboard();
             updateDaysCounter();
-            updateSchedule(); 
+            updateSchedule();
+            updateWeatherAndTheme(); 
+            
             setInterval(updateSchedule, 30000); 
+            setInterval(updateWeatherAndTheme, 600000); 
             
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('./sw.js').catch(err => console.warn(err));
             }
         });
 
-        function updateDate() {
-            const now = new Date();
-            const options = { weekday: 'long', day: 'numeric', month: 'long' };
-            document.getElementById('dateDisplay').innerText = now.toLocaleDateString('es-ES', options);
+        // --- LÓGICA DE CLIMA Y TEMAS ---
+        async function updateWeatherAndTheme() {
+            const hour = new Date().getHours();
+            
+            let phase = 'day';
+            if (hour >= 5 && hour < 8) phase = 'sunrise';
+            else if (hour >= 8 && hour < 18) phase = 'day';
+            else if (hour >= 18 && hour < 20) phase = 'sunset';
+            else phase = 'night';
+
+            let isRaining = false;
+            try {
+                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=16.7597&longitude=-93.1131&current_weather=true');
+                const data = await res.json();
+                const code = data.current_weather.weathercode;
+                if ([51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code)) isRaining = true;
+            } catch (e) { console.log("Sin conexión meteorológica."); }
+
+            applyThemes(phase, isRaining);
+        }
+
+        function applyThemes(phase, isRaining) {
+            const bg = document.getElementById('weatherBg');
+            const card = document.getElementById('heroCard');
+            const icon = document.getElementById('heroIcon');
+
+            bg.className = 'weather-bg';
+            card.className = 'hero-card';
+
+            if (isRaining) {
+                bg.classList.add('rain');
+                card.classList.add('rain');
+                icon.className = 'fa-solid fa-cloud-showers-heavy hero-icon';
+                document.body.classList.add('theme-dark');
+                document.body.classList.remove('theme-light');
+            } else {
+                bg.classList.add(phase);
+                card.classList.add(phase);
+                
+                if (phase === 'night' || phase === 'sunset') {
+                    document.body.classList.add('theme-dark');
+                    document.body.classList.remove('theme-light');
+                } else {
+                    document.body.classList.add('theme-light');
+                    document.body.classList.remove('theme-dark');
+                }
+
+                if (phase === 'night') icon.className = 'fa-solid fa-moon hero-icon';
+                else if (phase === 'sunrise') icon.className = 'fa-solid fa-cloud-sun hero-icon';
+                else icon.className = 'fa-solid fa-sun hero-icon';
+            }
         }
 
         function updateDaysCounter() {
@@ -248,7 +396,7 @@
             const now = new Date();
             const diffTime = Math.abs(now - startDate);
             const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-            document.getElementById('daysCounter').innerText = `${diffDays} días`;
+            document.getElementById('daysCounter').innerText = diffDays;
         }
 
         function updateSchedule() {
@@ -259,24 +407,24 @@
             const labelEl = document.getElementById('scheduleLabel');
             const dataEl = document.getElementById('scheduleData');
 
-            if (scheduleDB[day]) {
+            if (scheduleDB[day] && scheduleDB[day].length > 0) {
                 const dayEvents = [...scheduleDB[day]].sort((a, b) => a.s - b.s);
                 const cur = dayEvents.find(c => currentHour >= c.s && currentHour < (c.s + c.d));
                 const nxt = dayEvents.find(c => c.s > currentHour);
 
                 if (cur) {
-                    labelEl.innerText = "En curso: " + cur.n;
-                    dataEl.innerHTML = `Sales en ${getTimeDiff(cur.s + cur.d, currentHour)} ${nxt ? `<br><small style="opacity:0.7; font-size:0.8rem;">Sig: ${nxt.n} en ${getTimeDiff(nxt.s, currentHour)}</small>` : ''}`;
+                    labelEl.innerHTML = `<i class="fa-solid fa-circle-play"></i> En curso: ${cur.n}`;
+                    dataEl.innerHTML = `Termina en ${getTimeDiff(cur.s + cur.d, currentHour)}.<br>Sigue: ${nxt ? nxt.n : 'Jornada libre'}.`;
                 } else if (nxt) {
-                    labelEl.innerText = `Próximo: ${nxt.n}`;
-                    dataEl.innerText = `Entras en ${getTimeDiff(nxt.s, currentHour)}`;
+                    labelEl.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i> Próximo: ${nxt.n}`;
+                    dataEl.innerText = `Empieza en ${getTimeDiff(nxt.s, currentHour)}.`;
                 } else {
-                    labelEl.innerText = "Agenda";
-                    dataEl.innerText = "Jornada terminada";
+                    labelEl.innerHTML = `<i class="fa-solid fa-check-circle"></i> Todo Terminado`;
+                    dataEl.innerText = "¡Buen trabajo hoy, relájate!";
                 }
             } else {
-                labelEl.innerText = "Agenda";
-                dataEl.innerText = "Día libre";
+                labelEl.innerHTML = `<i class="fa-solid fa-mug-hot"></i> Día Libre`;
+                dataEl.innerText = "Tiempo perfecto para descansar.";
             }
         }
 
@@ -285,16 +433,31 @@
             const totalMinutes = Math.round(diffDecimal * 60);
             const h = Math.floor(totalMinutes / 60);
             const m = totalMinutes % 60;
-            
             if (h > 0) return `${h}h ${m}m`;
-            return `${m} min`;
+            return `${m}m`;
+        }
+
+        // Función inteligente para escalar solo la tarjeta que tiene un número muy grande
+        function fitText(elementId, text) {
+            const el = document.getElementById(elementId);
+            el.innerText = text;
+            // Evaluamos cuántos caracteres tiene para bajarle la fuente y que no desborde el grid
+            if (text.length > 10) {
+                el.style.fontSize = '1.4rem'; 
+            } else if (text.length > 8) {
+                el.style.fontSize = '1.8rem';
+            } else {
+                el.style.fontSize = '2.4rem'; // Tamaño normal enorme
+            }
         }
 
         function loadDashboard() {
+            // Capital (con ajuste inteligente)
             const ahorros = JSON.parse(localStorage.getItem('ot_ahorros_v3') || '{}');
             const totalAhorro = Object.values(ahorros).reduce((acc, val) => acc + (parseFloat(val) || 0), 0);
-            document.getElementById('moneyData').innerText = "$" + totalAhorro.toLocaleString('en-US');
+            fitText('moneyData', "$" + totalAhorro.toLocaleString('en-US'));
 
+            // Metas
             const goal = parseFloat(localStorage.getItem('meta_v3_goal')) || 3000;
             const baseBalance = parseFloat(localStorage.getItem('meta_v3_balance')) || 0;
             const events = JSON.parse(localStorage.getItem('meta_v3_events') || '[]');
@@ -304,14 +467,21 @@
             const pct = Math.min(100, Math.round(((baseBalance + sumChecked) / goal) * 100)) || 0;
             document.getElementById('metaData').innerText = pct + "%";
 
+            // Salud
             const salud = JSON.parse(localStorage.getItem('ot_lugares_log') || '{}');
-            document.getElementById('healthData').innerText = Object.keys(salud).length + " regs";
+            document.getElementById('healthData').innerText = Object.keys(salud).length;
             
+            // Notas
             const notas = JSON.parse(localStorage.getItem('vanesa_db_v2') || '[]');
-            document.getElementById('notesData').innerText = (Array.isArray(notas) ? notas.length : 0) + " logs";
+            document.getElementById('notesData').innerText = (Array.isArray(notas) ? notas.length : 0);
         }
 
-        function toggleModal(s) { document.getElementById('backupModal').classList.toggle('active', s); }
+        // Sistema de Backup
+        function toggleModal(s) { 
+            const modal = document.getElementById('backupModal');
+            if(s) modal.classList.add('active');
+            else modal.classList.remove('active');
+        }
         function checkCloseModal(e) { if (e.target.id === 'backupModal') toggleModal(false); }
         function exportBackup() {
             const blob = new Blob([JSON.stringify(localStorage)], {type: "application/json"});

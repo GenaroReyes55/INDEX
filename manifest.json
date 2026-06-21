@@ -1,6 +1,6 @@
 {
-  "name": "NEXUS",
-  "short_name": "NEXUS",
+  "name": "Gakymi",
+  "short_name": "Gakymi",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0F0524",

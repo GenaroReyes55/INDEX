@@ -1,276 +1,445 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>SALUD</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SALUD</title>
+    
+    <link rel="apple-touch-icon" href="iconog.png">
+    
+    <!-- Fuente ultra redonda y amigable -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
-<link rel="apple-touch-icon" href="iconog.png">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Colores Base Cozy Pastel */
+            --bg-white: #FFFFFF;
+            --text-dark: #232220;     
+            
+            --c-pink-bg: #FFE2DE;     --c-pink-txt: #D95D56;
+            --c-purple-bg: #E8E2FF;   --c-purple-txt: #8C6CE6;
+            --c-green-bg: #E1F2E6;    --c-green-txt: #4CAF50;
+            --c-yellow-bg: #FFF1CA;   --c-yellow-txt: #E6A822;
+            
+            --c-brand-yellow: #FFB800;
+            
+            --radius-pill: 100px;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            
+            /* Variables Globales (Cambian con la fase del clima) */
+            --global-text: var(--text-dark);
+            --global-muted: #8A867D;
+            --shadow-premium: 0 12px 32px -4px rgba(35, 34, 32, 0.05), 0 4px 12px -2px rgba(35, 34, 32, 0.02);
+        }
 
-<style>
-    :root {
-        /* PALETA DE VERDES MATE BASE */
-        --bg-app: #D9E2D5;       
-        --c-green-btn: #4A6D55;   
-        --c-green-light: #8DA391; 
-        --c-green-dark: #2C332D;  
-        --c-white: #FFFFFF;
-        --shadow-btn: 0 8px 20px rgba(74, 109, 85, 0.12);
-        --shadow-card: 0 4px 12px rgba(0,0,0,0.04);
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; font-family: 'Nunito', sans-serif; }
+
+        body {
+            background-color: #EAE6E1; 
+            color: var(--global-text);
+            min-height: 100vh;
+            transition: color 0.8s ease, background-color 0.8s ease;
+            overflow-x: hidden;
+            padding-bottom: 50px; 
+        }
+
+        /* Temas Dinámicos del Body (Cambian el texto general) */
+        body.theme-light { --global-text: #232220; --global-muted: #6B6862; }
+        body.theme-night { --global-text: #F4F3F0; --global-muted: #D0D0D0; }
+
+        /* --- FONDO ANIMADO SÚPER DETALLADO (CORREGIDO) --- */
+        .weather-bg {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; transition: background 1.5s ease; overflow: hidden;
+        }
+
+        /* Degradados del cielo */
+        .weather-bg.sunrise { background: linear-gradient(180deg, #A8C0FF 0%, #FFD3B6 100%); }
+        .weather-bg.day { background: linear-gradient(180deg, #8FD3F4 0%, #E2F2FC 100%); }
+        .weather-bg.sunset { background: linear-gradient(180deg, #9795F0 0%, #FBC8D4 100%); }
+        .weather-bg.night { background: linear-gradient(180deg, #1A1926 0%, #2B2A3D 100%); }
+        .weather-bg.rain { background: linear-gradient(180deg, #4A5668 0%, #2A3644 100%); }
+
+        .w-sun {
+            position: absolute; border-radius: 50%;
+            transition: all 2s cubic-bezier(0.4, 0, 0.2, 1); opacity: 0;
+        }
+        .weather-bg.sunrise .w-sun { opacity: 1; width: 400px; height: 400px; bottom: -150px; left: 50%; transform: translateX(-50%); background: radial-gradient(circle, rgba(255, 154, 158, 0.8) 0%, rgba(255, 154, 158, 0) 70%); }
+        .weather-bg.day .w-sun { opacity: 1; width: 500px; height: 500px; top: -150px; right: -150px; background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 70%); }
+        .weather-bg.sunset .w-sun { opacity: 1; width: 350px; height: 350px; bottom: 5%; right: -100px; background: radial-gradient(circle, rgba(255, 117, 140, 0.8) 0%, rgba(255, 117, 140, 0) 70%); }
+
+        .w-clouds {
+            position: absolute; top: 5%; left: 0; width: 200%; height: 250px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 25" xmlns="http://www.w3.org/2000/svg"><path fill="%23ffffff" fill-opacity="0.6" d="M10 20 a5 5 0 0 1 10 0 a7 7 0 0 1 14 0 a5 5 0 0 1 10 0 q -17 -5 -34 0 z" /><path fill="%23ffffff" fill-opacity="0.4" d="M50 15 a6 6 0 0 1 12 0 a8 8 0 0 1 16 0 a6 6 0 0 1 12 0 q -20 -5 -40 0 z" /></svg>') repeat-x;
+            background-size: 50% 100%; animation: drift 40s linear infinite; opacity: 0; transition: opacity 1.5s; pointer-events: none;
+        }
+        @keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .weather-bg.sunrise .w-clouds, .weather-bg.day .w-clouds, .weather-bg.sunset .w-clouds { opacity: 1; }
+        .weather-bg.sunrise .w-clouds { filter: sepia(0.3) hue-rotate(-20deg); opacity: 0.8; }
+        .weather-bg.sunset .w-clouds { filter: sepia(0.5) hue-rotate(-30deg) saturate(1.5); opacity: 0.8; }
+
+        .w-stars {
+            position: absolute; top:0; left:0; width: 100%; height: 100%;
+            background-image: radial-gradient(2px 2px at 15% 25%, #fff, transparent), radial-gradient(2.5px 2.5px at 75% 15%, #fff, transparent), radial-gradient(1.5px 1.5px at 45% 55%, #fff, transparent), radial-gradient(2px 2px at 85% 70%, #fff, transparent), radial-gradient(2px 2px at 25% 85%, #fff, transparent);
+            opacity: 0; animation: twinkle 4s infinite alternate ease-in-out; transition: opacity 1.5s;
+        }
+        .weather-bg.night .w-stars { opacity: 0.8; }
+
+        .w-rain {
+            position: absolute; top:0; left:0; width: 100%; height: 100%;
+            background-image: repeating-linear-gradient(-15deg, transparent, transparent 18px, rgba(255,255,255,0.35) 18px, rgba(255,255,255,0.35) 20px);
+            background-size: 100% 200%; animation: pour 0.7s linear infinite; opacity: 0; transition: opacity 1.5s;
+        }
+        .weather-bg.rain .w-rain { opacity: 1; }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .mobile-container {
+            width: 100%; max-width: 800px; margin: 0 auto; 
+            padding: calc(env(safe-area-inset-top, 40px) + 10px) 20px 20px 20px;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+
+        /* NAVEGACIÓN FLOTANTE */
+        .floating-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            padding: 8px 10px; border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-premium); transition: 0.5s ease;
+        }
+        body.theme-night .floating-nav { background: rgba(35, 34, 32, 0.4); border-color: rgba(255, 255, 255, 0.1); }
         
-        /* NUEVOS COLORES DE LUGARES (Tono Mate y Tierra) */
-        --c-tux: #385240;   /* Verde Musgo Profundo (Tierra) */
-        --c-nm: #8DA391;    /* Verde Salvia Suave (Base Light) */
-        --c-cint: #A3AD62;  /* Verde Oliva Dorado Mate (Cálido) */
-    }
+        .nav-btn {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--bg-white); color: var(--text-dark);
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer; transition: 0.2s;
+        }
+        .nav-btn:active { transform: scale(0.92); }
+        .page-title { font-size: 1.1rem; font-weight: 800; color: var(--global-text); text-transform: uppercase; letter-spacing: 1px;}
 
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        /* --- PANEL DE ESTADO (CRISTAL) --- */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border-radius: var(--radius-lg); padding: 24px;
+            display: flex; flex-direction: column; gap: 20px;
+            box-shadow: var(--shadow-premium);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: 0.5s ease; position: relative; overflow: hidden;
+        }
+        body.theme-night .glass-panel {
+            background: rgba(35, 34, 32, 0.45);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
 
-    body {
-        background-color: var(--bg-app); 
-        color: var(--c-green-dark);
-        min-height: 100vh;
-    }
+        .date-display {
+            font-size: 1.8rem; font-weight: 900; letter-spacing: -0.5px;
+            text-align: center; color: var(--global-text);
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            border-bottom: 2px dashed rgba(128,128,128,0.2); padding-bottom: 20px;
+        }
+        .date-display i { font-size: 1.2rem; color: var(--c-brand-yellow); }
 
-    .mobile-container {
-        width: 100%; max-width: 800px; margin: 0 auto;
-        padding: calc(env(safe-area-inset-top, 40px) + 15px) 20px calc(env(safe-area-inset-bottom, 34px) + 30px) 20px;
-        display: flex; flex-direction: column; gap: 20px;
-    }
+        /* SELECTOR DE UBICACIONES (BURBUJAS) */
+        .location-selector { 
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; 
+        }
+        .loc-btn {
+            padding: 16px 5px; border-radius: 20px; border: none;
+            font-weight: 800; font-size: 1rem; text-align: center; 
+            cursor: pointer; transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+        }
+        .loc-btn:active { transform: scale(0.95); }
 
-    /* HEADER */
-    .nav-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 12px;}
-    .nav-btn {
-        width: 45px; height: 45px; border-radius: 16px; flex-shrink: 0;
-        background: var(--c-white); color: var(--c-green-dark);
-        display: flex; align-items: center; justify-content: center;
-        text-decoration: none; font-size: 1.2rem;
-        box-shadow: var(--shadow-card); cursor: pointer; transition: 0.2s;
-    }
-    .nav-btn:active { transform: scale(0.95); }
-    
-    .page-title-block {
-        flex: 1; display: flex; justify-content: center; align-items: center;
-        font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px;
-    }
+        /* TUX (Verde Pastel) */
+        .btn-tux { background: var(--c-green-bg); color: var(--c-green-txt); }
+        .btn-tux.active { background: var(--c-green-txt); color: #FFF; box-shadow: 0 8px 24px rgba(76, 175, 80, 0.3); transform: scale(1.05); }
 
-    /* SECCIÓN DÍA ACTUAL (Log Card) */
-    .status-card {
-        background: var(--c-white); border-radius: 28px;
-        padding: 24px; box-shadow: var(--shadow-card);
-        display: flex; flex-direction: column; gap: 18px;
-    }
-    .date-display { 
-        font-size: 1.3rem; font-weight: 800; text-transform: capitalize; 
-        color: var(--c-green-dark); text-align: center;
-        border-bottom: 2px solid var(--bg-app); padding-bottom: 12px; 
-    }
-    
-    .location-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .loc-btn {
-        padding: 16px 5px; border-radius: 16px; border: none;
-        font-weight: 800; font-size: 0.9rem; text-align: center; 
-        cursor: pointer; transition: 0.2s; box-shadow: var(--shadow-card);
-    }
-    .loc-btn:active { transform: scale(0.96); opacity: 0.9; }
+        /* NM (Morado Pastel) */
+        .btn-nm { background: var(--c-purple-bg); color: var(--c-purple-txt); }
+        .btn-nm.active { background: var(--c-purple-txt); color: #FFF; box-shadow: 0 8px 24px rgba(140, 108, 230, 0.3); transform: scale(1.05); }
 
-    /* Botones con los nuevos tonos mate */
-    .btn-tux { background: var(--c-tux); color: var(--c-white); }
-    .btn-nm { background: var(--c-nm); color: var(--c-green-dark); }
-    .btn-cint { background: var(--c-cint); color: var(--c-green-dark); }
-    
-    /* Estado activo: Sombra interior suave (Glow ligero) */
-    .loc-btn.active { box-shadow: inset 0 0 0 4px rgba(255,255,255,0.4); transform: scale(0.98); }
+        /* CINT (Amarillo Pastel) */
+        .btn-cint { background: var(--c-yellow-bg); color: var(--c-yellow-txt); }
+        .btn-cint.active { background: var(--c-yellow-txt); color: #FFF; box-shadow: 0 8px 24px rgba(230, 168, 34, 0.3); transform: scale(1.05); }
 
-    /* CONTADORES */
-    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 5px;}
-    .stat-box {
-        background: var(--bg-app); border: none;
-        border-radius: 14px; padding: 12px 5px; text-align: center;
-    }
-    .stat-num { font-size: 1.3rem; font-weight: 900; display: block; line-height: 1.2;}
-    .stat-lbl { font-size: 0.6rem; font-weight: 800; color: var(--c-green-light); text-transform: uppercase; letter-spacing: 0.5px; }
-    
-    /* El total usa el verde principal de la app */
-    .total-box { background: var(--c-green-btn); }
-    .total-box .stat-num { color: var(--c-white); }
-    .total-box .stat-lbl { color: rgba(255,255,255,0.7); }
+        /* CONTADORES */
+        .stats-row { 
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; 
+            background: rgba(128,128,128,0.05); padding: 16px 10px; border-radius: var(--radius-md);
+        }
+        .stat-block { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .stat-num { font-size: 1.4rem; font-weight: 900; line-height: 1; }
+        .stat-lbl { font-size: 0.75rem; font-weight: 800; color: var(--global-muted); }
 
-    /* CALENDARIO MATRIZ ANUAL */
-    .cal-container {
-        background: var(--c-white); border-radius: 28px;
-        padding: 20px; box-shadow: var(--shadow-card);
-        overflow-x: auto; /* Scroll horizontal en móvil */
-    }
-    .cal-wrapper { min-width: 650px; } /* Asegura espacio para 31 días */
-    
-    .cal-header-days { display: grid; grid-template-columns: 55px repeat(31, 1fr); gap: 3px; margin-bottom: 8px; }
-    .day-label { font-size: 0.6rem; font-weight: 800; text-align: center; color: var(--c-green-light); }
+        .c-tux { color: var(--c-green-txt); }
+        .c-nm { color: var(--c-purple-txt); }
+        .c-cint { color: var(--c-yellow-txt); }
+        .c-total { color: var(--global-text); }
 
-    .month-row { display: grid; grid-template-columns: 55px repeat(31, 1fr); gap: 3px; margin-bottom: 3px; }
-    .month-name { 
-        font-size: 0.7rem; font-weight: 800; text-transform: uppercase; 
-        color: var(--c-green-dark); display: flex; align-items: center; 
-        letter-spacing: 0.5px;
-    }
-    
-    .cell {
-        aspect-ratio: 1; border-radius: 4px; background: #E2E8DF; /* Fondo neutro muy suave */
-        border: none; cursor: pointer; transition: 0.1s;
-    }
-    /* Selección: Borde verde de la app */
-    .cell.selected { outline: 3px solid var(--c-green-btn); outline-offset: -3px; z-index: 10; transform: scale(1.1); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-    
-    /* Colores Mate en el calendario */
-    .cell-TUX { background: var(--c-tux) !important; }
-    .cell-NM { background: var(--c-nm) !important; }
-    .cell-CINT { background: var(--c-cint) !important; }
-    .cell-none { background: #E2E8DF; }
+        /* --- MATRIZ ANUAL (CALENDARIO) --- */
+        .cal-container {
+            padding: 0; overflow-x: auto; 
+            -webkit-overflow-scrolling: touch;
+        }
+        /* Ocultar barra de scroll para mayor limpieza visual */
+        .cal-container::-webkit-scrollbar { display: none; }
+        .cal-container { -ms-overflow-style: none; scrollbar-width: none; }
 
-</style>
+        .cal-wrapper { min-width: 700px; padding-bottom: 10px;} 
+        
+        .cal-header-days { display: grid; grid-template-columns: 50px repeat(31, 1fr); gap: 4px; margin-bottom: 10px; }
+        .day-label { font-size: 0.7rem; font-weight: 800; text-align: center; color: var(--global-muted); }
+        
+        .month-row { display: grid; grid-template-columns: 50px repeat(31, 1fr); gap: 4px; margin-bottom: 6px; align-items: center;}
+        .month-name { 
+            font-size: 0.8rem; font-weight: 800; color: var(--global-text); 
+            text-transform: capitalize; letter-spacing: 0.5px; 
+        }
+        
+        .cell {
+            aspect-ratio: 1; border-radius: 8px; 
+            background: rgba(128,128,128,0.15); 
+            cursor: pointer; transition: 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        /* Selección del día actual */
+        .cell.selected {
+            outline: 3px solid var(--global-text); outline-offset: -2px; 
+            transform: scale(1.2); z-index: 10; position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        
+        /* Colores de las celdas marcadas */
+        .cell-TUX { background: var(--c-green-txt) !important; box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3); }
+        .cell-NM { background: var(--c-purple-txt) !important; box-shadow: 0 2px 8px rgba(140, 108, 230, 0.3); }
+        .cell-CINT { background: var(--c-yellow-txt) !important; box-shadow: 0 2px 8px rgba(230, 168, 34, 0.3); }
+
+        .help-text {
+            text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--global-muted); 
+            margin-top: -5px; display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+
+    </style>
 </head>
-<body>
+<body id="bodyTag">
 
-<div class="mobile-container">
-    <header class="nav-header">
-        <a href="index.html" class="nav-btn"><i class="fas fa-arrow-left"></i></a>
-        <div class="page-title-block">Salud Mental</div>
-        <div class="nav-btn" onclick="resetDay()"><i class="fas fa-undo"></i></div>
-    </header>
-
-    <div class="status-card">
-        <div class="date-display" id="currentDateDisplay">Cargando fecha...</div>
-        
-        <div class="location-selector">
-            <div class="loc-btn btn-tux" onclick="markLocation('TUX')">TUX</div>
-            <div class="loc-btn btn-nm" onclick="markLocation('NM')">NM</div>
-            <div class="loc-btn btn-cint" onclick="markLocation('CINT')">CINT</div>
-        </div>
-
-        <div class="stats-row">
-            <div class="stat-box"><span class="stat-num" id="count-TUX" style="color:var(--c-tux)">0</span><span class="stat-lbl">TUX</span></div>
-            <div class="stat-box"><span class="stat-num" id="count-NM" style="color:var(--c-nm)">0</span><span class="stat-lbl">NM</span></div>
-            <div class="stat-box"><span class="stat-num" id="count-CINT" style="color:var(--c-cint)">0</span><span class="stat-lbl">CINT</span></div>
-            <div class="stat-box total-box"><span class="stat-num" id="count-TOTAL">0</span><span class="stat-lbl">Total</span></div>
-        </div>
+    <!-- FONDO ANIMADO DE CLIMA / HORA -->
+    <div id="weatherBg" class="weather-bg day">
+        <div class="w-sun"></div>
+        <div class="w-clouds"></div>
+        <div class="w-stars"></div>
+        <div class="w-rain"></div>
     </div>
 
-    <div class="cal-container">
-        <div class="cal-wrapper">
-            <div class="cal-header-days" id="daysHeader">
-                <div></div> 
+    <div class="mobile-container">
+        
+        <!-- NAVEGACIÓN FLOTANTE -->
+        <nav class="floating-nav">
+            <a href="index.html" class="nav-btn"><i class="fa-solid fa-arrow-left"></i></a>
+            <span class="page-title">Salud Mental</span>
+            <div class="nav-btn" onclick="resetDay()"><i class="fa-solid fa-arrow-rotate-left"></i></div>
+        </nav>
+
+        <!-- PANEL DE ESTADO -->
+        <div class="glass-panel">
+            
+            <div class="date-display" id="currentDateDisplay">
+                <i class="fa-solid fa-calendar-day"></i>
+                Cargando...
             </div>
-            <div id="matrixBody"></div>
+            
+            <div class="location-selector">
+                <button class="loc-btn btn-tux" onclick="markLocation('TUX')">TUX</button>
+                <button class="loc-btn btn-nm" onclick="markLocation('NM')">NM</button>
+                <button class="loc-btn btn-cint" onclick="markLocation('CINT')">CINT</button>
+            </div>
+            
+            <div class="stats-row">
+                <div class="stat-block"><span class="stat-num c-tux" id="count-TUX">0</span><span class="stat-lbl">TUX</span></div>
+                <div class="stat-block"><span class="stat-num c-nm" id="count-NM">0</span><span class="stat-lbl">NM</span></div>
+                <div class="stat-block"><span class="stat-num c-cint" id="count-CINT">0</span><span class="stat-lbl">CINT</span></div>
+                <div class="stat-block"><span class="stat-num c-total" id="count-TOTAL">0</span><span class="stat-lbl">Total</span></div>
+            </div>
+
         </div>
+
+        <!-- CALENDARIO MATRIZ -->
+        <div class="glass-panel" style="padding: 24px 15px;">
+            <div class="cal-container">
+                <div class="cal-wrapper">
+                    <div class="cal-header-days" id="daysHeader">
+                        <div></div> <!-- Espacio para el mes -->
+                    </div>
+                    <div id="matrixBody"></div>
+                </div>
+            </div>
+            <div class="help-text"><i class="fa-solid fa-hand-pointer"></i> Toca un cuadro para cambiar de fecha</div>
+        </div>
+
     </div>
 
-    <div style="text-align: center; font-size: 0.7rem; color: var(--c-green-light); font-weight: 700; text-transform: uppercase; margin-top: -5px; letter-spacing: 0.5px;">
-        Toca un cuadro en el calendario para cambiar de fecha
-    </div>
-</div>
+    <script>
+        const MONTHS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+        let selectedDate = new Date().toISOString().split('T')[0];
+        const storageKey = 'ot_lugares_log';
 
-<script>
-    const MONTHS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
-    let selectedDate = new Date().toISOString().split('T')[0];
-    const storageKey = 'ot_lugares_log';
+        document.addEventListener('DOMContentLoaded', () => {
+            initDaysHeader();
+            render();
+            
+            updateWeatherAndTheme();
+            setInterval(updateWeatherAndTheme, 600000); 
+        });
 
-    document.addEventListener('DOMContentLoaded', () => {
-        initDaysHeader();
-        render();
-    });
+        // --- LÓGICA DE CLIMA Y TEMAS ---
+        async function updateWeatherAndTheme() {
+            const hour = new Date().getHours();
+            let phase = 'day';
+            
+            if (hour >= 5 && hour < 8) phase = 'sunrise';
+            else if (hour >= 8 && hour < 18) phase = 'day';
+            else if (hour >= 18 && hour < 20) phase = 'sunset';
+            else phase = 'night';
 
-    function initDaysHeader() {
-        const header = document.getElementById('daysHeader');
-        for(let i=1; i<=31; i++) {
-            header.innerHTML += `<div class="day-label">${i}</div>`;
-        }
-    }
+            let isRaining = false;
+            try {
+                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=16.7597&longitude=-93.1131&current_weather=true');
+                const data = await res.json();
+                const code = data.current_weather.weathercode;
+                if ([51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code)) isRaining = true;
+            } catch (e) {
+                console.log("Sin conexión. Usando fase horaria.");
+            }
 
-    function render() {
-        const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
-        
-        // 1. Mostrar fecha seleccionada (con capitalización corregida)
-        const options = { weekday: 'long', day: 'numeric', month: 'long' };
-        let dateText = new Date(selectedDate + 'T12:00:00').toLocaleDateString('es-ES', options);
-        document.getElementById('currentDateDisplay').innerText = dateText;
+            const bg = document.getElementById('weatherBg');
+            bg.className = 'weather-bg'; // reset
 
-        // 2. Renderizar Matriz Anual
-        const matrixBody = document.getElementById('matrixBody');
-        matrixBody.innerHTML = '';
-        const year = 2026; // Mantengo el año que tenías
-
-        MONTHS.forEach((month, mIdx) => {
-            const row = document.createElement('div');
-            row.className = 'month-row';
-            row.innerHTML = `<div class="month-name">${month}</div>`;
-
-            const daysInMonth = new Date(year, mIdx + 1, 0).getDate();
-            for(let d=1; d<=31; d++) {
-                const cell = document.createElement('div');
-                cell.className = 'cell';
-                
-                if(d <= daysInMonth) {
-                    const dStr = `${year}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                    const loc = data[dStr];
-                    if(loc) cell.classList.add(`cell-${loc}`);
-                    if(dStr === selectedDate) cell.classList.add('selected');
-                    
-                    cell.onclick = () => {
-                        selectedDate = dStr;
-                        if(navigator.vibrate) navigator.vibrate(5);
-                        render();
-                    };
+            if (isRaining) {
+                bg.classList.add('rain');
+                document.body.classList.add('theme-night');
+                document.body.classList.remove('theme-light');
+            } else {
+                bg.classList.add(phase);
+                if (phase === 'night' || phase === 'sunset') {
+                    document.body.classList.add('theme-night');
+                    document.body.classList.remove('theme-light');
                 } else {
-                    cell.style.opacity = '0'; // Días inexistentes (ej. 30 de feb)
-                    cell.style.pointerEvents = 'none';
+                    document.body.classList.add('theme-light');
+                    document.body.classList.remove('theme-night');
                 }
-                row.appendChild(cell);
             }
-            matrixBody.appendChild(row);
-        });
-
-        // 3. Calcular Estadísticas (Totales)
-        let counts = { TUX: 0, NM: 0, CINT: 0, TOTAL: 0 };
-        Object.values(data).forEach(loc => {
-            if(counts[loc] !== undefined) {
-                counts[loc]++;
-                counts.TOTAL++;
-            }
-        });
-
-        document.getElementById('count-TUX').innerText = counts.TUX;
-        document.getElementById('count-NM').innerText = counts.NM;
-        document.getElementById('count-CINT').innerText = counts.CINT;
-        document.getElementById('count-TOTAL').innerText = counts.TOTAL;
-
-        // Resaltar botón de ubicación activo para el día seleccionado
-        document.querySelectorAll('.loc-btn').forEach(btn => btn.classList.remove('active'));
-        const currentLoc = data[selectedDate];
-        if(currentLoc) {
-            document.querySelector(`.btn-${currentLoc.toLowerCase()}`).classList.add('active');
         }
-    }
 
-    function markLocation(loc) {
-        const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
-        // Toggle: Si ya está marcado ese lugar, lo desmarcamos
-        if(data[selectedDate] === loc) delete data[selectedDate];
-        else data[selectedDate] = loc;
+        function initDaysHeader() {
+            const header = document.getElementById('daysHeader');
+            for(let i=1; i<=31; i++) {
+                header.innerHTML += `<div class="day-label">${i}</div>`;
+            }
+        }
 
-        localStorage.setItem(storageKey, JSON.stringify(data));
-        if(navigator.vibrate) navigator.vibrate(10);
-        render();
-    }
+        function render() {
+            const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            
+            // 1. Mostrar fecha seleccionada
+            const options = { weekday: 'long', day: 'numeric', month: 'long' };
+            let dateText = new Date(selectedDate + 'T12:00:00').toLocaleDateString('es-ES', options);
+            // Capitalizar
+            dateText = dateText.charAt(0).toUpperCase() + dateText.slice(1);
+            
+            document.getElementById('currentDateDisplay').innerHTML = `<i class="fa-solid fa-calendar-day" style="font-size: 1.1rem; color: var(--c-brand-yellow);"></i> ${dateText}`;
 
-    function resetDay() {
-        const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
-        if(!data[selectedDate]) return; // Nada que borrar
-        delete data[selectedDate];
-        localStorage.setItem(storageKey, JSON.stringify(data));
-        if(navigator.vibrate) navigator.vibrate(15);
-        render();
-    }
-</script>
+            // 2. Renderizar Matriz Anual
+            const matrixBody = document.getElementById('matrixBody');
+            matrixBody.innerHTML = '';
+            const year = 2026; 
+
+            MONTHS.forEach((month, mIdx) => {
+                const row = document.createElement('div');
+                row.className = 'month-row';
+                row.innerHTML = `<div class="month-name">${month}</div>`;
+                
+                const daysInMonth = new Date(year, mIdx + 1, 0).getDate();
+                for(let d=1; d<=31; d++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    
+                    if(d <= daysInMonth) {
+                        const dStr = `${year}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                        const loc = data[dStr];
+                        
+                        if(loc) cell.classList.add(`cell-${loc}`);
+                        if(dStr === selectedDate) cell.classList.add('selected');
+                        
+                        cell.onclick = () => {
+                            selectedDate = dStr;
+                            if(navigator.vibrate) navigator.vibrate(10);
+                            render();
+                        };
+                    } else {
+                        cell.style.opacity = '0'; 
+                        cell.style.pointerEvents = 'none';
+                    }
+                    row.appendChild(cell);
+                }
+                matrixBody.appendChild(row);
+            });
+
+            // 3. Calcular Estadísticas (Totales)
+            let counts = { TUX: 0, NM: 0, CINT: 0, TOTAL: 0 };
+            Object.values(data).forEach(loc => {
+                if(counts[loc] !== undefined) {
+                    counts[loc]++;
+                    counts.TOTAL++;
+                }
+            });
+            
+            document.getElementById('count-TUX').innerText = counts.TUX;
+            document.getElementById('count-NM').innerText = counts.NM;
+            document.getElementById('count-CINT').innerText = counts.CINT;
+            document.getElementById('count-TOTAL').innerText = counts.TOTAL;
+
+            // 4. Resaltar botón de ubicación activo
+            document.querySelectorAll('.loc-btn').forEach(btn => btn.classList.remove('active'));
+            const currentLoc = data[selectedDate];
+            if(currentLoc) {
+                document.querySelector(`.btn-${currentLoc.toLowerCase()}`).classList.add('active');
+            }
+        }
+
+        function markLocation(loc) {
+            const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            
+            // Toggle
+            if(data[selectedDate] === loc) {
+                delete data[selectedDate];
+            } else {
+                data[selectedDate] = loc;
+            }
+            
+            localStorage.setItem(storageKey, JSON.stringify(data));
+            if(navigator.vibrate) navigator.vibrate(15);
+            render();
+        }
+
+        function resetDay() {
+            const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            if(!data[selectedDate]) return; 
+            
+            delete data[selectedDate];
+            localStorage.setItem(storageKey, JSON.stringify(data));
+            if(navigator.vibrate) navigator.vibrate(20);
+            render();
+        }
+    </script>
 </body>
 </html>

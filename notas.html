@@ -1,333 +1,490 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>NOTAS</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>NOTAS</title>
+    
+    <link rel="apple-touch-icon" href="iconog.png">
+    
+    <!-- Fuente ultra redonda y amigable -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="iconog.png">
+    <style>
+        :root {
+            /* Colores Base Cozy Pastel */
+            --bg-white: #FFFFFF;
+            --text-dark: #232220;     
+            
+            --c-pink-bg: #FFE2DE;     --c-pink-txt: #D95D56;
+            --c-purple-bg: #E8E2FF;   --c-purple-txt: #8C6CE6;
+            --c-green-bg: #E1F2E6;    --c-green-txt: #4CAF50;
+            --c-yellow-bg: #FFF1CA;   --c-yellow-txt: #E6A822;
+            
+            --c-brand-yellow: #FFB800;
+            
+            --radius-pill: 100px;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            
+            /* Variables Globales (Cambian con la fase del clima) */
+            --global-text: var(--text-dark);
+            --global-muted: #8A867D;
+            --shadow-premium: 0 12px 32px -4px rgba(35, 34, 32, 0.05), 0 4px 12px -2px rgba(35, 34, 32, 0.02);
+            --shadow-soft: 0 8px 24px rgba(0,0,0,0.06);
+        }
 
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; font-family: 'Nunito', sans-serif; }
 
-<style>
-    :root {
-        /* PALETA DE VERDES MATE BASE */
-        --bg-app: #D9E2D5;       
-        --c-green-btn: #4A6D55;   
-        --c-green-light: #8DA391; 
-        --c-green-dark: #2C332D;  
-        --c-white: #FFFFFF;
-        --shadow-btn: 0 8px 20px rgba(74, 109, 85, 0.12);
-        --shadow-card: 0 4px 12px rgba(0,0,0,0.04);
+        body {
+            background-color: #EAE6E1; 
+            color: var(--global-text);
+            min-height: 100vh;
+            transition: color 0.8s ease, background-color 0.8s ease;
+            overflow-x: hidden;
+            padding-bottom: 50px; 
+        }
+
+        body.theme-light { --global-text: #232220; --global-muted: #6B6862; }
+        body.theme-night { --global-text: #F4F3F0; --global-muted: #D0D0D0; }
+
+        /* --- FONDO ANIMADO SÚPER DETALLADO --- */
+        .weather-bg {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; transition: background 1.5s ease; overflow: hidden;
+        }
+
+        .weather-bg.sunrise { background: linear-gradient(180deg, #A8C0FF 0%, #FFD3B6 100%); }
+        .weather-bg.day { background: linear-gradient(180deg, #8FD3F4 0%, #E2F2FC 100%); }
+        .weather-bg.sunset { background: linear-gradient(180deg, #9795F0 0%, #FBC8D4 100%); }
+        .weather-bg.night { background: linear-gradient(180deg, #1A1926 0%, #2B2A3D 100%); }
+        .weather-bg.rain { background: linear-gradient(180deg, #4A5668 0%, #2A3644 100%); }
+
+        .w-sun {
+            position: absolute; border-radius: 50%;
+            transition: all 2s cubic-bezier(0.4, 0, 0.2, 1); opacity: 0;
+        }
+        .weather-bg.sunrise .w-sun { opacity: 1; width: 400px; height: 400px; bottom: -150px; left: 50%; transform: translateX(-50%); background: radial-gradient(circle, rgba(255, 154, 158, 0.8) 0%, rgba(255, 154, 158, 0) 70%); }
+        .weather-bg.day .w-sun { opacity: 1; width: 500px; height: 500px; top: -150px; right: -150px; background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 70%); }
+        .weather-bg.sunset .w-sun { opacity: 1; width: 350px; height: 350px; bottom: 5%; right: -100px; background: radial-gradient(circle, rgba(255, 117, 140, 0.8) 0%, rgba(255, 117, 140, 0) 70%); }
+
+        .w-clouds {
+            position: absolute; top: 5%; left: 0; width: 200%; height: 250px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 25" xmlns="http://www.w3.org/2000/svg"><path fill="%23ffffff" fill-opacity="0.6" d="M10 20 a5 5 0 0 1 10 0 a7 7 0 0 1 14 0 a5 5 0 0 1 10 0 q -17 -5 -34 0 z" /><path fill="%23ffffff" fill-opacity="0.4" d="M50 15 a6 6 0 0 1 12 0 a8 8 0 0 1 16 0 a6 6 0 0 1 12 0 q -20 -5 -40 0 z" /></svg>') repeat-x;
+            background-size: 50% 100%; animation: drift 40s linear infinite; opacity: 0; transition: opacity 1.5s; pointer-events: none;
+        }
+        @keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .weather-bg.sunrise .w-clouds, .weather-bg.day .w-clouds, .weather-bg.sunset .w-clouds { opacity: 1; }
+        .weather-bg.sunrise .w-clouds { filter: sepia(0.3) hue-rotate(-20deg); opacity: 0.8; }
+        .weather-bg.sunset .w-clouds { filter: sepia(0.5) hue-rotate(-30deg) saturate(1.5); opacity: 0.8; }
+
+        .w-stars {
+            position: absolute; top:0; left:0; width: 100%; height: 100%;
+            background-image: radial-gradient(2px 2px at 15% 25%, #fff, transparent), radial-gradient(2.5px 2.5px at 75% 15%, #fff, transparent), radial-gradient(1.5px 1.5px at 45% 55%, #fff, transparent), radial-gradient(2px 2px at 85% 70%, #fff, transparent), radial-gradient(2px 2px at 25% 85%, #fff, transparent);
+            opacity: 0; animation: twinkle 4s infinite alternate ease-in-out; transition: opacity 1.5s;
+        }
+        .weather-bg.night .w-stars { opacity: 0.8; }
+
+        .w-rain {
+            position: absolute; top:0; left:0; width: 100%; height: 100%;
+            background-image: repeating-linear-gradient(-15deg, transparent, transparent 18px, rgba(255,255,255,0.35) 18px, rgba(255,255,255,0.35) 20px);
+            background-size: 100% 200%; animation: pour 0.7s linear infinite; opacity: 0; transition: opacity 1.5s;
+        }
+        .weather-bg.rain .w-rain { opacity: 1; }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .mobile-container {
+            width: 100%; max-width: 600px; margin: 0 auto; 
+            padding: calc(env(safe-area-inset-top, 40px) + 10px) 20px 20px 20px;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+
+        /* NAVEGACIÓN FLOTANTE */
+        .floating-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            padding: 8px 10px; border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-premium); transition: 0.5s ease;
+        }
+        body.theme-night .floating-nav { background: rgba(35, 34, 32, 0.4); border-color: rgba(255, 255, 255, 0.1); }
         
-        /* CATEGORÍAS (Tonos Mate/Tierra) */
-        --c-ama: #B36A6A;   /* Terracota Mate */
-        --c-dato: #5C7C8A;  /* Azul Pizarra Mate */
-        --c-odia: #8A6E5C;  /* Tierra Cálido */
+        .nav-btn {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--bg-white); color: var(--text-dark);
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer; transition: 0.2s;
+        }
+        .nav-btn:active { transform: scale(0.92); }
+        .page-title { font-size: 1.1rem; font-weight: 800; color: var(--global-text); text-transform: uppercase; letter-spacing: 1px;}
+
+        /* --- NÚMERO GIGANTE (CONTADOR DE DÍAS Y MESES) --- */
+        .hero-number-section {
+            text-align: center; display: flex; flex-direction: column; gap: 2px; align-items: center; margin: 5px 0 10px 0;
+        }
+        .hero-number-section .val { font-size: 6rem; font-weight: 900; line-height: 1; color: var(--global-text); letter-spacing: -3px; transition: color 0.8s ease; }
+        .hero-number-section .lbl { font-size: 1rem; font-weight: 800; color: var(--global-muted); transition: color 0.8s ease; display: flex; align-items: center; gap: 6px; }
+        .hero-number-section .sub-lbl { font-size: 0.85rem; font-weight: 800; color: var(--global-muted); opacity: 0.7; margin-top: 2px; transition: color 0.8s ease; }
+
+        /* --- PANEL DIRECTO DE ESCRITURA (CRISTAL) --- */
+        .quick-entry-panel {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg); padding: 20px;
+            display: flex; flex-direction: column; gap: 12px;
+            box-shadow: var(--shadow-premium);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: 0.5s ease;
+        }
+        body.theme-night .quick-entry-panel {
+            background: rgba(35, 34, 32, 0.4);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .quick-textarea {
+            width: 100%; min-height: 80px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 2px solid transparent; border-radius: var(--radius-md);
+            padding: 16px; font-size: 1.1rem; font-weight: 700; color: var(--text-dark);
+            font-family: 'Nunito', sans-serif; outline: none; resize: none;
+            transition: 0.3s;
+        }
+        body.theme-night .quick-textarea { background: rgba(0, 0, 0, 0.25); color: #FFF; }
+        .quick-textarea:focus { background: var(--bg-white); border-color: var(--c-purple-txt); box-shadow: 0 4px 15px rgba(140, 108, 230, 0.1); }
+        body.theme-night .quick-textarea:focus { background: rgba(0, 0, 0, 0.5); }
+        .quick-textarea::placeholder { color: var(--global-muted); opacity: 0.8; }
+
+        /* CATEGORÍAS (AMA, ODIA, DATO) */
+        .cat-selector {
+            display: flex; gap: 8px; margin-bottom: 4px;
+        }
+        .cat-btn {
+            flex: 1; padding: 10px; border-radius: var(--radius-pill); border: 2px solid transparent;
+            font-size: 0.85rem; font-weight: 900; text-align: center; cursor: pointer; transition: 0.2s;
+            background: rgba(255,255,255,0.6); color: var(--text-dark); 
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        body.theme-night .cat-btn { background: rgba(0, 0, 0, 0.25); color: #FFF; }
         
-        --c-alert: #FEE2E2; /* Fondo de modo edición (Rojo suave) */
-    }
+        /* Estados Activos */
+        .cat-btn.active.ama { background: var(--c-pink-bg); color: var(--c-pink-txt); border-color: var(--c-pink-txt); }
+        .cat-btn.active.odia { background: var(--c-purple-bg); color: var(--c-purple-txt); border-color: var(--c-purple-txt); }
+        .cat-btn.active.dato { background: var(--c-yellow-bg); color: var(--c-yellow-txt); border-color: var(--c-yellow-txt); }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body.theme-night .cat-btn.active.ama { background: rgba(217, 93, 86, 0.2); }
+        body.theme-night .cat-btn.active.odia { background: rgba(140, 108, 230, 0.2); }
+        body.theme-night .cat-btn.active.dato { background: rgba(230, 168, 34, 0.2); }
 
-    body {
-        background-color: var(--bg-app); 
-        color: var(--c-green-dark);
-        min-height: 100vh;
-        transition: background 0.3s ease;
-    }
+        .btn-save-note {
+            background: var(--c-purple-txt); color: #FFF;
+            padding: 16px; border-radius: var(--radius-md);
+            font-size: 1.05rem; font-weight: 900; border: none; cursor: pointer;
+            transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;
+            box-shadow: 0 8px 20px rgba(140, 108, 230, 0.3);
+        }
+        .btn-save-note:active { transform: scale(0.96); }
 
-    /* ESTILO BORRADO ACTIVO */
-    body.edit-mode-active { background-color: var(--c-alert); }
+        /* INFO DEL FEED */
+        .feed-info {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5px; margin-top: 5px;
+        }
+        .feed-title { font-size: 1.25rem; font-weight: 900; color: var(--global-text); }
+        .feed-count { font-size: 0.9rem; font-weight: 800; color: var(--global-muted); background: rgba(128,128,128,0.1); padding: 4px 12px; border-radius: var(--radius-pill);}
 
-    .mobile-container {
-        width: 100%; max-width: 600px; min-height: 100vh;
-        margin: 0 auto;
-        padding: calc(env(safe-area-inset-top, 40px) + 15px) 20px calc(env(safe-area-inset-bottom, 34px) + 30px) 20px;
-        display: flex; flex-direction: column; gap: 16px;
-    }
+        /* LISTA CONTINUA DE NOTAS (FEED) */
+        .notes-feed { display: flex; flex-direction: column; gap: 16px; }
 
-    /* HEADER */
-    .nav-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 12px;}
-    .nav-btn {
-        width: 45px; height: 45px; border-radius: 16px; flex-shrink: 0;
-        background: var(--c-white); color: var(--c-green-dark);
-        display: flex; align-items: center; justify-content: center;
-        text-decoration: none; font-size: 1.2rem;
-        box-shadow: var(--shadow-card); cursor: pointer; transition: 0.2s;
-    }
-    .nav-btn:active { transform: scale(0.95); }
-    
-    .page-title-block {
-        flex: 1; display: flex; justify-content: center; align-items: center;
-        font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px;
-    }
+        .log-card {
+            border-radius: var(--radius-lg); padding: 22px;
+            display: flex; flex-direction: column; gap: 12px;
+            box-shadow: var(--shadow-soft);
+            color: #232220; /* Texto siempre oscuro para legibilidad sobre el fondo pastel */
+            position: relative; overflow: hidden;
+            transition: transform 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+        
+        /* Colores Dinámicos por Categoría */
+        .note-ama { background: linear-gradient(135deg, #FFDFD9 0%, #FFF0ED 100%); } /* Rosa */
+        .note-odia { background: linear-gradient(135deg, #E4DEFF 0%, #F4F1FF 100%); } /* Morado */
+        .note-dato { background: linear-gradient(135deg, #FFF2D1 0%, #FFF9E8 100%); } /* Amarillo */
+        .note-none { background: linear-gradient(135deg, #E0F4E6 0%, #F2FBF4 100%); } /* Verde por defecto */
 
-    /* --- CONTADOR CORAZÓN SVG (AHORA VERDE MATE) --- */
-    .romantic-widget {
-        display: flex; align-items: center;
-        background: var(--c-green-btn); /* Fondo más verde */
-        border-radius: 28px; padding: 20px;
-        box-shadow: var(--shadow-btn);
-        margin-bottom: 5px;
-    }
+        .log-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px dashed rgba(0,0,0,0.1); padding-bottom: 12px; margin-bottom: 2px;
+        }
+        
+        .log-meta-group { display: flex; align-items: center; gap: 10px; }
 
-    .heart-svg-box {
-        width: 70px; height: 70px;
-        position: relative;
-        display: flex; align-items: center; justify-content: center;
-        animation: heartbeat 1.5s infinite ease-in-out;
-        filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15)); 
-    }
+        /* Badge o Etiqueta de la tarjeta */
+        .log-cat-badge {
+            font-size: 0.75rem; font-weight: 900; text-transform: uppercase; padding: 4px 10px; border-radius: 8px;
+            display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.6);
+        }
+        .log-cat-badge.ama { color: var(--c-pink-txt); }
+        .log-cat-badge.odia { color: var(--c-purple-txt); }
+        .log-cat-badge.dato { color: var(--c-yellow-txt); }
+        .log-cat-badge.none { display: none; } /* Ocultar si es nota vieja sin categoría */
 
-    @keyframes heartbeat {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.08); }
-    }
+        .log-date { font-size: 0.85rem; font-weight: 800; opacity: 0.65; display: flex; align-items: center; gap: 6px;}
+        
+        .btn-delete-log {
+            background: rgba(255,255,255,0.5); border: none; width: 34px; height: 34px;
+            border-radius: 12px; color: var(--text-dark); display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.2s; font-size: 1rem; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .btn-delete-log:active { background: var(--c-pink-bg); color: var(--c-pink-txt); transform: scale(0.9); }
 
-    .days-overlay {
-        position: absolute;
-        top: 48%; left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: 1.4rem; font-weight: 900;
-        color: var(--c-white); z-index: 2;
-    }
+        .log-body { font-size: 1.15rem; font-weight: 700; line-height: 1.5; white-space: pre-wrap; }
 
-    .capsule-info {
-        flex: 1; padding-left: 20px;
-        display: flex; flex-direction: column; gap: 4px;
-    }
-    .capsule-label { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: rgba(255,255,255,0.8); letter-spacing: 0.5px; }
-    .capsule-val { font-size: 1.15rem; font-weight: 900; color: var(--c-white); line-height: 1.1; }
+        /* ESTADO VACÍO */
+        .empty-state {
+            text-align: center; color: var(--global-muted); font-weight: 700; padding: 40px 20px;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            background: rgba(128,128,128,0.05); border-radius: var(--radius-lg);
+        }
+        .empty-state i { font-size: 3rem; opacity: 0.5; margin-bottom: 10px; }
 
-    /* INPUT SECTION (AHORA VERDE MATE) */
-    .input-card {
-        background: var(--c-green-btn); /* Fondo más verde */
-        border-radius: 24px; padding: 20px; 
-        box-shadow: var(--shadow-btn);
-        display: flex; flex-direction: column; gap: 15px;
-    }
-    .type-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .type-opt {
-        background: rgba(255,255,255,0.15); /* Translúcido sobre verde */
-        border-radius: 14px; 
-        padding: 12px; font-size: 0.8rem; font-weight: 800;
-        text-align: center; text-transform: uppercase; cursor: pointer; 
-        color: var(--c-white); transition: 0.2s;
-    }
-    .type-opt[data-type="dato"].active { background: var(--c-dato); color: var(--c-white); box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
-    .type-opt[data-type="ama"].active { background: var(--c-ama); color: var(--c-white); box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
-    .type-opt[data-type="odia"].active { background: var(--c-odia); color: var(--c-white); box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
-
-    .brutal-textarea {
-        width: 100%; min-height: 90px; 
-        background: rgba(255,255,255,0.1); /* Translúcido sobre verde */
-        border: 2px solid transparent; border-radius: 16px;
-        padding: 16px; color: var(--c-white); font-size: 1rem; 
-        outline: none; resize: none; font-weight: 600; transition: 0.2s;
-    }
-    .brutal-textarea::placeholder { color: rgba(255,255,255,0.6); }
-    .brutal-textarea:focus { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.15); }
-    
-    .save-btn {
-        background: var(--c-white); /* Botón blanco para resaltar */
-        color: var(--c-green-btn); /* Letras verdes */
-        padding: 16px; border-radius: 16px; font-size: 0.9rem;
-        font-weight: 900; text-align: center; cursor: pointer; text-transform: uppercase;
-        transition: 0.2s; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-    .save-btn:active { transform: scale(0.97); }
-
-    /* BUSCADOR (AHORA VERDE MATE) */
-    .search-input {
-        width: 100%; background: var(--c-green-btn); border: none;
-        border-radius: 16px; padding: 16px 20px; color: var(--c-white);
-        font-weight: 700; outline: none; box-shadow: var(--shadow-btn);
-        font-size: 0.95rem; transition: 0.2s;
-    }
-    .search-input::placeholder { color: rgba(255,255,255,0.7); }
-    .search-input:focus { outline: 2px solid var(--c-green-light); outline-offset: 2px; }
-
-    /* LISTA DE NOTAS Y ANIMACIÓN BORRADO */
-    .notes-grid { display: flex; flex-direction: column-reverse; gap: 12px; margin-top: 5px; }
-    
-    .note-card {
-        border-radius: 20px; padding: 20px; position: relative;
-        box-shadow: var(--shadow-card); color: var(--c-white);
-        transition: 0.2s; border: 2px solid transparent;
-    }
-
-    @keyframes shake { 0% { transform: rotate(0.6deg); } 50% { transform: rotate(-0.6deg); } 100% { transform: rotate(0.6deg); } }
-    
-    .edit-mode-active .note-card { animation: shake 0.25s infinite; opacity: 0.8; cursor: pointer; }
-    .edit-mode-active .note-card.selected { animation: none; opacity: 1; transform: scale(1.02); border-color: var(--c-white); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
-
-    .note-dato { background: var(--c-dato); }
-    .note-ama { background: var(--c-ama); }
-    .note-odia { background: var(--c-odia); }
-
-    .note-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .note-tag { font-size: 0.65rem; font-weight: 900; text-transform: uppercase; padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.2); }
-    .note-date { font-size: 0.7rem; font-weight: 700; opacity: 0.8; font-family: monospace; }
-    .note-body { font-size: 1.05rem; line-height: 1.5; font-weight: 600; word-break: break-word; }
-
-    .delete-bar {
-        display: none; justify-content: space-between; align-items: center;
-        background: var(--c-ama); color: var(--c-white);
-        padding: 16px 20px; border-radius: 20px; box-shadow: 0 8px 20px rgba(179, 106, 106, 0.2);
-    }
-    .delete-bar.show { display: flex; }
-    .del-btn { background: var(--c-white); color: var(--c-ama); border: none; padding: 8px 16px; border-radius: 10px; font-weight: 800; font-size: 0.8rem; text-transform: uppercase; cursor: pointer; }
-</style>
+    </style>
 </head>
 <body id="bodyTag">
 
-<div class="mobile-container">
-    <header class="nav-header">
-        <a href="index.html" class="nav-btn"><i class="fas fa-arrow-left"></i></a>
-        <div class="page-title-block">Notas</div>
-        <div class="nav-btn" onclick="toggleEditMode()" id="editBtn"><i class="fas fa-trash-can"></i></div>
-    </header>
-
-    <div class="romantic-widget" id="timeCounter">
-        <div class="heart-svg-box">
-            <svg viewBox="0 0 32 32" width="100%" height="100%">
-                <path fill="var(--c-ama)" d="M16 28.5L14.1 26.7C7.33 20.58 3 16.5 3 11.5 3 7.42 6.42 4 10.5 4c2.31 0 4.52 1.08 5.5 2.78C16.98 5.08 19.19 4 21.5 4 25.58 4 29 7.42 29 11.5c0 5-4.33 9.08-11.1 15.2L16 28.5z"/>
-            </svg>
-            <div class="days-overlay" id="daysTotal">--</div>
-        </div>
-        <div class="capsule-info">
-            <span class="capsule-label">Tiempo con Vanessa</span>
-            <span class="capsule-val" id="breakdownText">Calculando...</span>
-        </div>
+    <!-- FONDO ANIMADO DE CLIMA / HORA -->
+    <div id="weatherBg" class="weather-bg day">
+        <div class="w-sun"></div>
+        <div class="w-clouds"></div>
+        <div class="w-stars"></div>
+        <div class="w-rain"></div>
     </div>
 
-    <div class="delete-bar" id="deleteBar">
-        <span style="font-weight: 800; font-size: 0.85rem;" id="selText">0 SELECCIONADAS</span>
-        <button class="del-btn" onclick="deleteSelected()">Borrar</button>
-    </div>
-
-    <div class="input-card" id="inputSection">
-        <div class="type-selector">
-            <div class="type-opt active" data-type="dato" onclick="setType('dato')">Dato</div>
-            <div class="type-opt" data-type="ama" onclick="setType('ama')">Ama</div>
-            <div class="type-opt" data-type="odia" onclick="setType('odia')">Odia</div>
-        </div>
-        <textarea id="noteInput" class="brutal-textarea" placeholder="Escribe un recuerdo o detalle..."></textarea>
-        <div class="save-btn" onclick="saveNote()">Guardar Nota</div>
-    </div>
-
-    <input type="text" id="searchInput" class="search-input" placeholder="Buscar en los recuerdos..." oninput="renderNotes()">
-
-    <div class="notes-grid" id="notesList"></div>
-</div>
-
-<script>
-    let currentType = 'dato';
-    let isEditMode = false;
-    let selectedNotes = new Set();
-    
-    // FECHA CORRECTA DE ANIVERSARIO: 15 de octubre de 2025
-    const startDate = new Date('2025-10-15T00:00:00');
-
-    document.addEventListener('DOMContentLoaded', () => {
-        updateCounter();
-        renderNotes();
-        setInterval(updateCounter, 60000);
-    });
-
-    function updateCounter() {
-        const now = new Date();
-        const diffDays = Math.floor(Math.abs(now - startDate) / (1000 * 60 * 60 * 24));
-        document.getElementById('daysTotal').innerText = diffDays;
-
-        let months = (now.getFullYear() - startDate.getFullYear()) * 12 + (now.getMonth() - startDate.getMonth());
-        if (now.getDate() < startDate.getDate()) months--;
-        // Evitar meses negativos si la fecha es futura
-        if (months < 0) months = 0;
-
-        let lastMonthDate = new Date(startDate);
-        lastMonthDate.setFullYear(now.getFullYear());
-        if (now.getDate() >= startDate.getDate()) lastMonthDate.setMonth(now.getMonth());
-        else lastMonthDate.setMonth(now.getMonth() - 1);
-
-        const extraDays = Math.floor(Math.abs(now - lastMonthDate) / (1000 * 60 * 60 * 24));
-        document.getElementById('breakdownText').innerText = `${months} meses y ${extraDays} días`;
-    }
-
-    function setType(type) {
-        currentType = type;
-        document.querySelectorAll('.type-opt').forEach(opt => opt.classList.toggle('active', opt.dataset.type === type));
-    }
-
-    function renderNotes() {
-        const notes = JSON.parse(localStorage.getItem('vanesa_db_v2') || '[]');
-        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-        const container = document.getElementById('notesList');
-        container.innerHTML = '';
-
-        notes.forEach((note, index) => {
-            if (note.text.toLowerCase().includes(searchTerm)) {
-                const isSelected = selectedNotes.has(index);
-                container.innerHTML += `
-                    <div class="note-card note-${note.type || 'dato'} ${isSelected ? 'selected' : ''}" onclick="handleNoteClick(${index})">
-                        <div class="note-header">
-                            <span class="note-tag">${note.type || 'dato'}</span>
-                            <span class="note-date">${note.date}</span>
-                        </div>
-                        <div class="note-body">${note.text}</div>
-                    </div>`;
-            }
-        });
-    }
-
-    function saveNote() {
-        const text = document.getElementById('noteInput').value.trim();
-        if (!text) return;
-        const notes = JSON.parse(localStorage.getItem('vanesa_db_v2') || '[]');
-        const timestamp = `${new Date().toLocaleDateString('es-ES')} - ${new Date().toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'})}`;
-        notes.push({ text: text, date: timestamp, type: currentType });
-        localStorage.setItem('vanesa_db_v2', JSON.stringify(notes));
-        document.getElementById('noteInput').value = '';
-        renderNotes();
-    }
-
-    function handleNoteClick(index) {
-        if (!isEditMode) return;
-        if (selectedNotes.has(index)) selectedNotes.delete(index);
-        else selectedNotes.add(index);
-        document.getElementById('selText').innerText = `${selectedNotes.size} SELECCIONADAS`;
-        renderNotes();
-    }
-
-    function toggleEditMode() {
-        isEditMode = !isEditMode;
-        selectedNotes.clear();
-        document.getElementById('bodyTag').classList.toggle('edit-mode-active', isEditMode);
-        document.getElementById('deleteBar').classList.toggle('show', isEditMode);
-        document.getElementById('inputSection').style.display = isEditMode ? 'none' : 'flex';
-        document.getElementById('timeCounter').style.display = isEditMode ? 'none' : 'flex';
+    <div class="mobile-container">
         
-        const editBtn = document.getElementById('editBtn');
-        if(isEditMode) {
-            editBtn.innerHTML = '<i class="fas fa-times"></i>';
-            editBtn.style.color = 'var(--c-ama)'; // Rojo terracota al activar borrar
-        } else {
-            editBtn.innerHTML = '<i class="fas fa-trash-can"></i>';
-            editBtn.style.color = 'var(--c-green-dark)';
-        }
-        renderNotes();
-    }
+        <!-- NAVEGACIÓN FLOTANTE -->
+        <nav class="floating-nav">
+            <a href="index.html" class="nav-btn"><i class="fa-solid fa-arrow-left"></i></a>
+            <span class="page-title">Bóveda</span>
+            <div class="nav-btn" style="opacity: 0; pointer-events: none;"><i class="fa-solid fa-ghost"></i></div>
+        </nav>
 
-    function deleteSelected() {
-        if (selectedNotes.size === 0) return;
-        let notes = JSON.parse(localStorage.getItem('vanesa_db_v2') || '[]');
-        notes = notes.filter((_, index) => !selectedNotes.has(index));
-        localStorage.setItem('vanesa_db_v2', JSON.stringify(notes));
-        toggleEditMode();
-    }
-</script>
+        <!-- NÚMERO GIGANTE (CONTADOR DE DÍAS Y MESES) -->
+        <div class="hero-number-section">
+            <div class="val" id="daysCounter">0</div>
+            <div class="lbl">
+                Días desde el 15 de octubre
+                <i class="fa-solid fa-heart" style="color: var(--c-brand-yellow);"></i>
+            </div>
+            <div class="sub-lbl" id="monthsCounter">Cargando...</div>
+        </div>
+
+        <!-- PANEL DE ESCRITURA RÁPIDA -->
+        <div class="quick-entry-panel">
+            <textarea id="noteBody" class="quick-textarea" placeholder="Escribe un recuerdo, una idea o lo que tienes en mente..."></textarea>
+            
+            <!-- Selector de Categoría -->
+            <div class="cat-selector">
+                <button class="cat-btn ama" id="catBtn-ama" onclick="setCategory('ama')"><i class="fa-solid fa-heart"></i> Ama</button>
+                <button class="cat-btn odia" id="catBtn-odia" onclick="setCategory('odia')"><i class="fa-solid fa-heart-crack"></i> Odia</button>
+                <button class="cat-btn dato active" id="catBtn-dato" onclick="setCategory('dato')"><i class="fa-solid fa-lightbulb"></i> Dato</button>
+            </div>
+
+            <button class="btn-save-note" onclick="saveNote()">
+                <i class="fa-solid fa-paper-plane"></i> Guardar Nota
+            </button>
+        </div>
+
+        <div class="feed-info">
+            <div class="feed-title">Tus Registros</div>
+            <div class="feed-count"><span id="notesCount">0</span> Notas</div>
+        </div>
+
+        <!-- LISTA DE NOTAS (FEED) -->
+        <div class="notes-feed" id="notesFeed">
+            <!-- Las notas se renderizan aquí -->
+        </div>
+
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'vanesa_db_v2';
+        let currentCategory = 'dato'; // Categoría por defecto
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDaysCounter();
+            renderNotes();
+            updateWeatherAndTheme();
+            setInterval(updateWeatherAndTheme, 600000); 
+        });
+
+        // --- LÓGICA DE CATEGORÍAS ---
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`catBtn-${cat}`).classList.add('active');
+        }
+
+        // --- LÓGICA DEL CONTADOR DE DÍAS Y MESES ---
+        function updateDaysCounter() {
+            // Fecha base: 15 de Octubre (Ajusta el año si es necesario)
+            const startDate = new Date('2025-10-15T00:00:00'); 
+            const now = new Date();
+            
+            const diffTime = Math.abs(now - startDate);
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            document.getElementById('daysCounter').innerText = diffDays;
+
+            let months = (now.getFullYear() - startDate.getFullYear()) * 12 + (now.getMonth() - startDate.getMonth());
+            let days = now.getDate() - startDate.getDate();
+            
+            if (days < 0) {
+                months--;
+                let prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+
+            let monthText = `(Equivale a ${months} mes${months !== 1 ? 'es' : ''}`;
+            if (days > 0) monthText += ` y ${days} día${days !== 1 ? 's' : ''}`;
+            monthText += ')';
+
+            document.getElementById('monthsCounter').innerText = monthText;
+        }
+
+        // --- LÓGICA DE CLIMA Y TEMAS ---
+        async function updateWeatherAndTheme() {
+            const hour = new Date().getHours();
+            let phase = 'day';
+            
+            if (hour >= 5 && hour < 8) phase = 'sunrise';
+            else if (hour >= 8 && hour < 18) phase = 'day';
+            else if (hour >= 18 && hour < 20) phase = 'sunset';
+            else phase = 'night';
+
+            let isRaining = false;
+            try {
+                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=16.7597&longitude=-93.1131&current_weather=true');
+                const data = await res.json();
+                const code = data.current_weather.weathercode;
+                if ([51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code)) isRaining = true;
+            } catch (e) {}
+
+            const bg = document.getElementById('weatherBg');
+            bg.className = 'weather-bg'; 
+
+            if (isRaining) {
+                bg.classList.add('rain');
+                document.body.classList.add('theme-night'); document.body.classList.remove('theme-light');
+            } else {
+                bg.classList.add(phase);
+                if (phase === 'night' || phase === 'sunset') {
+                    document.body.classList.add('theme-night'); document.body.classList.remove('theme-light');
+                } else {
+                    document.body.classList.add('theme-light'); document.body.classList.remove('theme-night');
+                }
+            }
+        }
+
+        // --- LÓGICA DE NOTAS (FEED STYLE) ---
+        function getNotes() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        }
+
+        function renderNotes() {
+            const notes = getNotes();
+            const feed = document.getElementById('notesFeed');
+            
+            document.getElementById('notesCount').innerText = notes.length; 
+            
+            feed.innerHTML = '';
+
+            if (notes.length === 0) {
+                feed.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-ghost"></i>
+                        <span>La bóveda está vacía.<br>Escribe algo arriba.</span>
+                    </div>`;
+                return;
+            }
+
+            notes.sort((a,b) => b.id - a.id).forEach((note) => {
+                const dateObj = new Date(note.id);
+                const dateStr = dateObj.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+                const timeStr = dateObj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+                // Lógica de Categorías (Color e Icono)
+                const cat = note.cat || 'none'; // 'none' para compatibilidad con notas viejas
+                let colorClass = `note-${cat}`;
+                let badgeHtml = '';
+
+                if (cat === 'ama') {
+                    badgeHtml = `<div class="log-cat-badge ama"><i class="fa-solid fa-heart"></i> Ama</div>`;
+                } else if (cat === 'odia') {
+                    badgeHtml = `<div class="log-cat-badge odia"><i class="fa-solid fa-heart-crack"></i> Odia</div>`;
+                } else if (cat === 'dato') {
+                    badgeHtml = `<div class="log-cat-badge dato"><i class="fa-solid fa-lightbulb"></i> Dato</div>`;
+                }
+
+                // Por compatibilidad con notas viejas que tengan título
+                let titleHtml = '';
+                if (note.t && note.t !== 'Sin Título') {
+                    titleHtml = `<div style="font-size: 1.3rem; font-weight: 900; margin-bottom: 8px;">${note.t}</div>`;
+                }
+
+                feed.innerHTML += `
+                    <div class="log-card ${colorClass}">
+                        <div class="log-header">
+                            <div class="log-meta-group">
+                                ${badgeHtml}
+                                <div class="log-date">${dateStr}</div>
+                            </div>
+                            <button class="btn-delete-log" onclick="deleteNote(${note.id})"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <div class="log-body">${titleHtml}${note.c}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function saveNote() {
+            const content = document.getElementById('noteBody').value.trim();
+
+            if (!content) return; // No guardar si está vacío
+
+            let notes = getNotes();
+            
+            const newNote = {
+                id: Date.now(),
+                t: '', 
+                c: content,
+                cat: currentCategory // Guardamos la categoría actual
+            };
+            notes.push(newNote);
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+            document.getElementById('noteBody').value = ''; 
+            
+            // Volvemos a poner 'Dato' como predeterminado por comodidad
+            setCategory('dato');
+            
+            renderNotes();
+            
+            if(navigator.vibrate) navigator.vibrate(20);
+        }
+
+        function deleteNote(id) {
+            let notes = getNotes();
+            notes = notes.filter(n => n.id != id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+            
+            renderNotes();
+            
+            if(navigator.vibrate) navigator.vibrate([20, 50, 20]);
+        }
+    </script>
 </body>
 </html>

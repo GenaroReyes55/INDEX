@@ -1,288 +1,457 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>AHORRO</title>
-
-<link rel="apple-touch-icon" href="iconog.png">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-
-<style>
-    :root {
-        /* PALETA DE VERDES MATE BASE */
-        --bg-app: #D9E2D5;       
-        --c-green-btn: #4A6D55;   
-        --c-green-light: #8DA391; 
-        --c-green-dark: #2C332D;  
-        --c-white: #FFFFFF;
-        --shadow-btn: 0 8px 20px rgba(74, 109, 85, 0.12);
-        --shadow-card: 0 4px 12px rgba(0,0,0,0.04);
-
-        /* COLORES DE ESTADO 100% VERDES (Base) */
-        --c-owed: #7A9D79;  /* Verde salvia claro (Dinero pendiente) */
-        --c-hand: #2A5A3B;  /* Verde bosque fuerte (Dinero seguro) */
-        --c-warn: #A3AD62;  /* Verde oliva dorado (Alerta icono) */
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-
-    body {
-        background-color: var(--bg-app); 
-        color: var(--c-green-dark);
-        min-height: 100vh;
-        transition: background-color 0.4s ease;
-    }
-
-    /* Alerta de riesgo (Fondo rojo suave solicitado) */
-    body.risk-alert { background-color: #FEE2E2; }
-
-    .mobile-container {
-        width: 100%; max-width: 600px; margin: 0 auto;
-        padding: calc(env(safe-area-inset-top, 40px) + 15px) 20px calc(env(safe-area-inset-bottom, 34px) + 30px) 20px;
-        display: flex; flex-direction: column; gap: 20px;
-    }
-
-    /* HEADER */
-    .nav-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-    .nav-btn {
-        width: 45px; height: 45px; border-radius: 16px;
-        background: var(--c-white); color: var(--c-green-dark);
-        display: flex; align-items: center; justify-content: center;
-        text-decoration: none; font-size: 1.2rem;
-        box-shadow: var(--shadow-card); cursor: pointer; transition: 0.2s;
-    }
-    .nav-btn:active { transform: scale(0.95); }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CAPITAL</title>
     
-    .page-title-block {
-        flex: 1; display: flex; justify-content: center; align-items: center;
-        font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px;
-    }
-
-    /* LIVE CARD / TOTAL DISPLAY */
-    .top-display {
-        display: flex; align-items: center; gap: 20px;
-        background: var(--c-green-btn); color: var(--c-white);
-        border-radius: 28px; padding: 24px; box-shadow: var(--shadow-btn);
-    }
-    .total-info { flex: 1; }
-    .total-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
-    .total-big { font-size: 2.2rem; font-weight: 900; line-height: 1; margin-top: 5px; transition: color 0.4s ease;}
-
-    .chart-container {
-        width: 80px; height: 80px; position: relative;
-        display: flex; align-items: center; justify-content: center;
-    }
-    .status-icon {
-        position: absolute; font-size: 1.4rem;
-        z-index: 5; transition: 0.3s;
-    }
-    .icon-safe { color: var(--c-white); opacity: 0.9; }
-    .icon-warn { color: var(--c-warn); animation: pulse 1s infinite; }
-
-    svg { transform: rotate(-90deg); }
-    .circle-bg { fill: none; stroke: rgba(255,255,255,0.15); stroke-width: 5; }
+    <link rel="apple-touch-icon" href="iconog.png">
     
-    .circle-owed { 
-        fill: none; stroke: var(--c-owed); stroke-width: 5; 
-        stroke-linecap: round; transition: all 0.5s ease;
-    }
-    .circle-hand { 
-        fill: none; stroke: var(--c-hand); stroke-width: 5; 
-        stroke-linecap: round; transition: all 0.5s ease;
-    }
-
-    /* BARRAS DE PROGRESO */
-    .dual-progress-container {
-        height: 8px; background: rgba(0,0,0,0.08); border-radius: 10px;
-        overflow: hidden; display: flex; margin-top: -5px;
-    }
-    .progress-owed { height: 100%; background: var(--c-owed); transition: 0.5s; }
-    .progress-hand { height: 100%; background: var(--c-hand); transition: 0.5s; }
-
-    /* INPUT GRID */
-    .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 5px; }
-    .card {
-        background: var(--c-white); 
-        border-radius: 24px; padding: 20px; box-shadow: var(--shadow-card);
-        display: flex; flex-direction: column; gap: 12px;
-        border-top: 6px solid; 
-        transition: border-color 0.4s ease;
-    }
-    .card-title { font-size: 0.85rem; font-weight: 800; text-transform: uppercase; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 8px; transition: color 0.4s ease;}
+    <!-- Fuente ultra redonda y amigable -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
     
-    .input-group { display: flex; flex-direction: column; gap: 4px; }
-    .input-group label { font-size: 0.65rem; font-weight: 800; color: var(--c-green-light); text-transform: uppercase; }
-    .brutal-input {
-        background: var(--bg-app); border: 2px solid transparent;
-        border-radius: 12px; padding: 10px; color: var(--c-green-dark); 
-        font-weight: 800; font-size: 1rem; outline: none; width: 100%;
-        transition: 0.2s; text-align: right;
-    }
-    .brutal-input:focus { border-color: var(--c-green-light); background: var(--c-white); }
-    
-    .card-subtotal {
-        margin-top: 5px; padding-top: 12px; border-top: 1px dashed rgba(0,0,0,0.1);
-        display: flex; justify-content: space-between; align-items: center;
-        color: var(--c-green-dark);
-    }
-    .sub-lbl { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
-    .sub-val { font-weight: 900; font-size: 1.15rem; transition: color 0.4s ease;}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
-    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.15); opacity: 0.8; } }
-</style>
+    <style>
+        :root {
+            /* Colores Base Cozy Pastel */
+            --bg-white: #FFFFFF;
+            --text-dark: #232220;     
+            
+            --c-pink-bg: #FFE2DE;     --c-pink-txt: #D95D56;
+            --c-purple-bg: #E8E2FF;   --c-purple-txt: #8C6CE6;
+            --c-green-bg: #E1F2E6;    --c-green-txt: #4CAF50;
+            --c-yellow-bg: #FFF1CA;   --c-yellow-txt: #E6A822;
+            
+            --c-brand-yellow: #FFB800;
+            
+            --radius-pill: 100px;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            
+            /* Variables de Texto Global (Cambian con el fondo) */
+            --global-text: var(--text-dark);
+            --global-muted: #8A867D;
+            --shadow-premium: 0 12px 32px -4px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; font-family: 'Nunito', sans-serif; }
+
+        body {
+            background-color: #EAE6E1; 
+            color: var(--global-text);
+            min-height: 100vh;
+            transition: color 1s ease;
+            overflow-x: hidden;
+        }
+
+        /* Temas Dinámicos del Body (Manejan el color del texto de la app) */
+        body.theme-light { --global-text: #232220; --global-muted: #6B6862; }
+        body.theme-dark { --global-text: #F4F3F0; --global-muted: #D0D0D0; }
+
+        /* --- FONDO ANIMADO SÚPER DETALLADO --- */
+        .weather-bg {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; transition: background 1.5s ease;
+            overflow: hidden;
+        }
+
+        /* Fondos Generales por Fase */
+        .weather-bg.sunrise { background: linear-gradient(180deg, #A8C0FF 0%, #FFD3B6 100%); }
+        .weather-bg.day { background: linear-gradient(180deg, #8FD3F4 0%, #E2F2FC 100%); }
+        .weather-bg.sunset { background: linear-gradient(180deg, #9795F0 0%, #FBC8D4 100%); }
+        .weather-bg.night { background: linear-gradient(180deg, #1A1926 0%, #2B2A3D 100%); }
+        .weather-bg.rain { background: linear-gradient(180deg, #4A5668 0%, #2A3644 100%); }
+
+        /* EL SOL */
+        .w-sun {
+            position: absolute; border-radius: 50%;
+            transition: all 2s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+        }
+        .weather-bg.sunrise .w-sun {
+            opacity: 1; width: 400px; height: 400px; bottom: -150px; left: 50%; transform: translateX(-50%);
+            background: radial-gradient(circle, rgba(255, 154, 158, 0.8) 0%, rgba(255, 154, 158, 0) 70%);
+        }
+        .weather-bg.day .w-sun {
+            opacity: 1; width: 500px; height: 500px; top: -150px; right: -150px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 70%);
+        }
+        .weather-bg.sunset .w-sun {
+            opacity: 1; width: 350px; height: 350px; bottom: 5%; right: -100px;
+            background: radial-gradient(circle, rgba(255, 117, 140, 0.8) 0%, rgba(255, 117, 140, 0) 70%);
+        }
+
+        /* NUBES */
+        .w-clouds {
+            position: absolute; top: 5%; left: 0; width: 200%; height: 250px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 25" xmlns="http://www.w3.org/2000/svg"><path fill="%23ffffff" fill-opacity="0.6" d="M10 20 a5 5 0 0 1 10 0 a7 7 0 0 1 14 0 a5 5 0 0 1 10 0 q -17 -5 -34 0 z" /><path fill="%23ffffff" fill-opacity="0.4" d="M50 15 a6 6 0 0 1 12 0 a8 8 0 0 1 16 0 a6 6 0 0 1 12 0 q -20 -5 -40 0 z" /></svg>') repeat-x;
+            background-size: 50% 100%;
+            animation: drift 40s linear infinite;
+            opacity: 0; transition: opacity 1.5s; pointer-events: none;
+        }
+        @keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .weather-bg.sunrise .w-clouds, .weather-bg.day .w-clouds, .weather-bg.sunset .w-clouds { opacity: 1; }
+        .weather-bg.sunrise .w-clouds { filter: sepia(0.3) hue-rotate(-20deg); opacity: 0.8; }
+        .weather-bg.sunset .w-clouds { filter: sepia(0.5) hue-rotate(-30deg) saturate(1.5); opacity: 0.8; }
+
+        /* Estrellas (Noche) */
+        .w-stars {
+            position: absolute; top:0; left:0; width: 100%; height: 100%;
+            background-image:
+                radial-gradient(2px 2px at 15% 25%, #fff, transparent),
+                radial-gradient(2.5px 2.5px at 75% 15%, #fff, transparent),
+                radial-gradient(1.5px 1.5px at 45% 55%, #fff, transparent),
+                radial-gradient(2px 2px at 85% 70%, #fff, transparent),
+                radial-gradient(2px 2px at 25% 85%, #fff, transparent);
+            opacity: 0; animation: twinkle 4s infinite alternate ease-in-out; transition: opacity 1.5s;
+        }
+        .weather-bg.night .w-stars { opacity: 0.8; }
+
+        /* Lluvia */
+        .w-rain {
+            position: absolute; top:0; left:0; width: 100%; height: 100%;
+            background-image: repeating-linear-gradient(-15deg, transparent, transparent 18px, rgba(255,255,255,0.2) 18px, rgba(255,255,255,0.2) 20px);
+            background-size: 100% 200%;
+            animation: pour 0.7s linear infinite;
+            opacity: 0; transition: opacity 1.5s;
+        }
+        .weather-bg.rain .w-rain { opacity: 1; }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .mobile-container {
+            width: 100%; max-width: 600px; min-height: 100vh;
+            margin: 0 auto; 
+            padding: calc(env(safe-area-inset-top, 40px) + 10px) 20px calc(env(safe-area-inset-bottom, 34px) + 30px) 20px;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+
+        /* NAVEGACIÓN FLOTANTE */
+        .floating-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            padding: 8px 10px; border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-premium); transition: 0.5s ease;
+        }
+        body.theme-dark .floating-nav { background: rgba(35, 34, 32, 0.4); border-color: rgba(255, 255, 255, 0.1); }
+        
+        .nav-btn {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--bg-white); color: var(--text-dark);
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer; transition: 0.2s;
+        }
+        .nav-btn:active { transform: scale(0.92); }
+        .page-title { font-size: 1.1rem; font-weight: 800; color: var(--global-text); text-transform: uppercase; letter-spacing: 1px; transition: color 1s ease;}
+
+        /* --- THE MORPHING BLOB (TOTAL) CON MEZCLA PROPORCIONAL --- */
+        @property --risk {
+            syntax: '<percentage>';
+            inherits: false;
+            initial-value: 0%;
+        }
+
+        .hero-blob-container {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            margin: 10px 0; position: relative;
+        }
+        
+        .morphing-blob {
+            --risk: 0%; 
+            width: 240px; height: 240px;
+            background: linear-gradient(135deg, color-mix(in srgb, #FF9E9E var(--risk), var(--c-green-bg)), color-mix(in srgb, #FFD1CE var(--risk), var(--c-yellow-bg)));
+            box-shadow: 0 20px 40px color-mix(in srgb, rgba(217, 93, 86, 0.4) var(--risk), rgba(76, 175, 80, 0.15)), inset 0 0 0 4px rgba(255,255,255,0.6);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            animation: morph 8s ease-in-out infinite;
+            transition: --risk 0.4s ease-out; 
+            position: relative; z-index: 2;
+        }
+
+        @keyframes morph {
+            0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+            50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+            100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+        }
+
+        /* El blob siempre es claro/pastel, así que el texto siempre debe ser oscuro */
+        .blob-label { font-size: 0.85rem; font-weight: 800; color: var(--text-dark); opacity: 0.6; text-transform: uppercase; letter-spacing: 1px;}
+        .blob-val { font-size: 2.8rem; font-weight: 900; color: var(--text-dark); letter-spacing: -1.5px; line-height: 1.1; margin-top: 4px;}
+        .blob-icon { 
+            font-size: 1.4rem; 
+            color: color-mix(in srgb, var(--c-pink-txt) var(--risk), var(--text-dark)); 
+            opacity: 0.8; margin-top: 10px; transition: color 0.4s ease-out;
+        }
+
+        /* --- CUADRÍCULA DE COMPARACIÓN (SIDE-BY-SIDE) --- */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        /* PANELES DE CRISTAL */
+        .glass-panel {
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border-radius: 32px;
+            padding: 20px 14px;
+            display: flex; flex-direction: column; gap: 12px;
+            box-shadow: var(--shadow-premium);
+            position: relative; overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: 0.5s ease;
+        }
+        
+        .panel-hand { background: linear-gradient(180deg, rgba(225, 242, 230, 0.7) 0%, rgba(255, 255, 255, 0.4) 100%); }
+        .panel-owed { background: linear-gradient(180deg, rgba(255, 241, 202, 0.7) 0%, rgba(255, 255, 255, 0.4) 100%); }
+
+        body.theme-dark .panel-hand { background: linear-gradient(180deg, rgba(76, 175, 80, 0.2) 0%, rgba(35, 34, 32, 0.4) 100%); border-color: rgba(255, 255, 255, 0.1); }
+        body.theme-dark .panel-owed { background: linear-gradient(180deg, rgba(230, 168, 34, 0.2) 0%, rgba(35, 34, 32, 0.4) 100%); border-color: rgba(255, 255, 255, 0.1); }
+
+        .panel-watermark {
+            position: absolute; right: -15px; top: -10px;
+            font-size: 5rem; opacity: 0.06; pointer-events: none;
+        }
+
+        .panel-header {
+            display: flex; justify-content: center; align-items: center;
+            margin-bottom: 5px; z-index: 1; position: relative;
+        }
+        .panel-title {
+            font-size: 1rem; font-weight: 900; 
+            display: flex; align-items: center; gap: 6px;
+        }
+        .c-hand { color: var(--c-green-txt); }
+        .c-owed { color: var(--c-yellow-txt); }
+
+        /* BURBUJAS DE INPUT */
+        .bubble-input {
+            background: rgba(255, 255, 255, 0.65);
+            border-radius: 20px;
+            padding: 10px 14px;
+            display: flex; flex-direction: column; gap: 2px;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.8), 0 4px 10px rgba(0,0,0,0.03);
+            border: 1px solid rgba(255,255,255,0.8);
+            position: relative; z-index: 1;
+            transition: 0.5s ease;
+        }
+        body.theme-dark .bubble-input {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: none;
+        }
+
+        .bubble-input:focus-within {
+            background: var(--bg-white);
+            transform: scale(1.02);
+            border-color: var(--c-brand-yellow);
+        }
+
+        .bubble-input label {
+            font-size: 0.75rem; font-weight: 800; color: var(--global-muted);
+            text-transform: uppercase; letter-spacing: 0.5px; transition: color 1s ease;
+        }
+        .bubble-input input {
+            background: transparent; border: none; outline: none;
+            width: 100%; text-align: left;
+            font-size: 1.25rem; font-weight: 900; color: var(--global-text);
+            font-family: 'Nunito', sans-serif; transition: color 1s ease;
+        }
+        .bubble-input input::placeholder { color: #C4C0B6; font-weight: 700; }
+
+        .panel-subtotal {
+            text-align: center; font-size: 1.35rem; font-weight: 900;
+            margin-top: 8px; position: relative; z-index: 1;
+        }
+
+    </style>
 </head>
 <body id="mainBody">
 
-<div class="mobile-container">
-    <header class="nav-header">
-        <a href="index.html" class="nav-btn"><i class="fas fa-arrow-left"></i></a>
-        <div class="page-title-block">Capital</div>
-        <a href="meta.html" class="nav-btn"><i class="fas fa-bullseye"></i></a>
-    </header>
-
-    <div class="top-display">
-        <div class="total-info">
-            <div class="total-label">Capital Acumulado</div>
-            <div class="total-big" id="totalCapital">$0.00</div>
-        </div>
-        <div class="chart-container">
-            <div id="statusIcon" class="status-icon"><i class="fas fa-shield-halved"></i></div>
-            <svg width="80" height="80">
-                <circle class="circle-bg" cx="40" cy="40" r="35" />
-                <circle id="donutHand" class="circle-hand" cx="40" cy="40" r="35" stroke-dasharray="0 220" />
-                <circle id="donutOwed" class="circle-owed" cx="40" cy="40" r="35" stroke-dasharray="0 220" />
-            </svg>
-        </div>
+    <!-- FONDO ANIMADO DE CLIMA / HORA -->
+    <div id="weatherBg" class="weather-bg day">
+        <div class="w-sun"></div>
+        <div class="w-clouds"></div>
+        <div class="w-stars"></div>
+        <div class="w-rain"></div>
     </div>
 
-    <div class="dual-progress-container">
-        <div id="barOwed" class="progress-owed" style="width: 50%;"></div>
-        <div id="barHand" class="progress-hand" style="width: 50%;"></div>
-    </div>
+    <div class="mobile-container">
+        
+        <!-- NAVEGACIÓN FLOTANTE -->
+        <nav class="floating-nav">
+            <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i></a>
+            <span class="page-title">Capital</span>
+            <a href="meta.html" class="nav-btn"><i class="fa-solid fa-bullseye"></i></a>
+        </nav>
 
-    <div class="input-grid">
-        <div class="card" id="cardOwed" style="border-color: var(--c-owed);">
-            <span class="card-title" id="titleOwed" style="color: var(--c-owed);">Me deben</span>
-            <div class="input-group"><label>CAME</label><input type="number" id="val_came" class="brutal-input" placeholder="0.00" step="0.01" oninput="calc()" inputmode="decimal"></div>
-            <div class="input-group"><label>MAMÁ</label><input type="number" id="val_mama" class="brutal-input" placeholder="0.00" step="0.01" oninput="calc()" inputmode="decimal"></div>
-            <div class="input-group"><label>OTRO</label><input type="number" id="val_otro" class="brutal-input" placeholder="0.00" step="0.01" oninput="calc()" inputmode="decimal"></div>
-            <div class="card-subtotal"><span class="sub-lbl">Total</span><span class="sub-val" id="subOwed" style="color: var(--c-owed);">$0.00</span></div>
+        <!-- THE MORPHING BLOB (TOTAL CON CLASE DINÁMICA DE RIESGO) -->
+        <div class="hero-blob-container">
+            <div class="morphing-blob" id="totalBlob">
+                <span class="blob-label">Balance</span>
+                <span class="blob-val" id="totalCapital">$0.00</span>
+                <i class="fa-solid fa-shield-check blob-icon" id="blobIcon"></i>
+            </div>
         </div>
 
-        <div class="card" id="cardHand" style="border-color: var(--c-hand);">
-            <span class="card-title" id="titleHand" style="color: var(--c-hand);">En mano</span>
-            <div class="input-group"><label>CARTERA</label><input type="number" id="val_cartera" class="brutal-input" placeholder="0.00" step="0.01" oninput="calc()" inputmode="decimal"></div>
-            <div class="input-group"><label>TARJETA</label><input type="number" id="val_tarjeta" class="brutal-input" placeholder="0.00" step="0.01" oninput="calc()" inputmode="decimal"></div>
-            <div class="input-group"><label>MONEDAS</label><input type="number" id="val_monedas" class="brutal-input" placeholder="0.00" step="0.01" oninput="calc()" inputmode="decimal"></div>
-            <div class="card-subtotal"><span class="sub-lbl">Total</span><span class="sub-val" id="subHand" style="color: var(--c-hand);">$0.00</span></div>
-        </div>
-    </div>
-</div>
-
-<script>
-    const ids = ['came', 'mama', 'otro', 'cartera', 'tarjeta', 'monedas'];
-    const storageKey = 'ot_ahorros_v3';
-
-    document.addEventListener('DOMContentLoaded', () => {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
-        ids.forEach(id => {
-            if(saved[id]) document.getElementById(`val_${id}`).value = saved[id];
-        });
-        calc();
-    });
-
-    function calc() {
-        const getVal = (id) => parseFloat(document.getElementById(`val_${id}`).value) || 0;
-        const sumOwed = getVal('came') + getVal('mama') + getVal('otro');
-        const sumHand = getVal('cartera') + getVal('tarjeta') + getVal('monedas');
-        const total = sumOwed + sumHand;
-
-        const dataToSave = {};
-        ids.forEach(id => dataToSave[id] = document.getElementById(`val_${id}`).value);
-        localStorage.setItem(storageKey, JSON.stringify(dataToSave));
-
-        document.getElementById('subOwed').innerText = "$" + sumOwed.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-        document.getElementById('subHand').innerText = "$" + sumHand.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-        document.getElementById('totalCapital').innerText = "$" + total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-
-        const iconBox = document.getElementById('statusIcon');
-        const body = document.getElementById('mainBody');
-
-        // Referencias para cambios de color solicitados
-        const donutOwed = document.getElementById('donutOwed');
-        const barOwed = document.getElementById('barOwed');
-        const titleOwed = document.getElementById('titleOwed');
-        const cardOwed = document.getElementById('cardOwed');
-        const totalCapital = document.getElementById('totalCapital');
-
-        // Colores Mate
-        const sageOwed = '#7A9D79'; // Estándar
-        const redMate = '#B36A6A';  // Riesgo solicitado
-
-        if (total > 0) {
-            const ratioOwed = sumOwed / total;
-            const ratioHand = sumHand / total;
+        <!-- CUADRÍCULA DE COMPARACIÓN DIRECTA (INTERCAMBIADA) -->
+        <div class="comparison-grid">
             
-            const dashOwed = ratioOwed * 220;
-            const dashHand = ratioHand * 220;
+            <!-- PANEL: ME DEBEN (IZQUIERDA) -->
+            <div class="glass-panel panel-owed">
+                <i class="fa-solid fa-handshake panel-watermark c-owed"></i>
+                
+                <div class="panel-header">
+                    <span class="panel-title c-owed"><i class="fa-solid fa-handshake"></i> Me Deben</span>
+                </div>
 
-            // Lógica de alerta y cambios de color solicitados
-            if (sumOwed > sumHand && sumOwed > 0) {
-                // ESTADO DE RIESGO
-                iconBox.innerHTML = '<i class="fas fa-triangle-exclamation"></i>';
-                iconBox.className = 'status-icon icon-warn';
-                body.classList.add('risk-alert'); // Fondo rojo suave
+                <div class="bubble-input">
+                    <label>Came</label>
+                    <input type="number" id="val_came" placeholder="0.00" step="0.01" oninput="calc()" inputmode="decimal">
+                </div>
+                
+                <div class="bubble-input">
+                    <label>Mamá</label>
+                    <input type="number" id="val_mama" placeholder="0.00" step="0.01" oninput="calc()" inputmode="decimal">
+                </div>
+                
+                <div class="bubble-input">
+                    <label>Otro</label>
+                    <input type="number" id="val_otro" placeholder="0.00" step="0.01" oninput="calc()" inputmode="decimal">
+                </div>
 
-                // Cambiar elementos solicitados a ROJO
-                donutOwed.style.stroke = redMate;
-                barOwed.style.background = redMate;
-                titleOwed.style.color = redMate;
-                cardOwed.style.borderColor = redMate;
-                totalCapital.style.color = redMate; // El número de capital también cambia para reflejar riesgo
+                <div class="panel-subtotal c-owed" id="subOwed">$0.00</div>
+            </div>
 
-            } else {
-                // ESTADO SEGURO
-                iconBox.innerHTML = '<i class="fas fa-shield-halved"></i>';
-                iconBox.className = 'status-icon icon-safe';
-                body.classList.remove('risk-alert');
+            <!-- PANEL: EN MANO (DERECHA) -->
+            <div class="glass-panel panel-hand">
+                <i class="fa-solid fa-wallet panel-watermark c-hand"></i>
+                
+                <div class="panel-header">
+                    <span class="panel-title c-hand"><i class="fa-solid fa-wallet"></i> En Mano</span>
+                </div>
 
-                // Volver elementos solicitados a VERDE estándar
-                donutOwed.style.stroke = sageOwed;
-                barOwed.style.background = sageOwed;
-                titleOwed.style.color = sageOwed;
-                cardOwed.style.borderColor = sageOwed;
-                totalCapital.style.color = 'var(--c-white)'; // Vuelve a blanco dentro de la tarjeta verde
+                <div class="bubble-input">
+                    <label>Tarjeta</label>
+                    <input type="number" id="val_tarjeta" placeholder="0.00" step="0.01" oninput="calc()" inputmode="decimal">
+                </div>
+                
+                <div class="bubble-input">
+                    <label>Cartera</label>
+                    <input type="number" id="val_cartera" placeholder="0.00" step="0.01" oninput="calc()" inputmode="decimal">
+                </div>
+                
+                <div class="bubble-input">
+                    <label>Monedas</label>
+                    <input type="number" id="val_monedas" placeholder="0.00" step="0.01" oninput="calc()" inputmode="decimal">
+                </div>
+
+                <div class="panel-subtotal c-hand" id="subHand">$0.00</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const ids = ['came', 'mama', 'otro', 'cartera', 'tarjeta', 'monedas'];
+        const storageKey = 'ot_ahorros_v3';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            ids.forEach(id => {
+                if(saved[id]) document.getElementById(`val_${id}`).value = saved[id];
+            });
+            calc(); // Calcula y pinta la burbuja inicial
+            
+            updateWeatherAndTheme();
+            setInterval(updateWeatherAndTheme, 600000); 
+        });
+
+        // Cálculos y control del Blob Dinámico Proporcional
+        function calc() {
+            const getVal = (id) => parseFloat(document.getElementById(`val_${id}`).value) || 0;
+            const sumOwed = getVal('came') + getVal('mama') + getVal('otro');
+            const sumHand = getVal('cartera') + getVal('tarjeta') + getVal('monedas');
+            const total = sumOwed + sumHand;
+
+            // Guardado automático
+            const dataToSave = {};
+            ids.forEach(id => dataToSave[id] = document.getElementById(`val_${id}`).value);
+            localStorage.setItem(storageKey, JSON.stringify(dataToSave));
+
+            // Actualización de Textos
+            document.getElementById('subOwed').innerText = "$" + sumOwed.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('subHand').innerText = "$" + sumHand.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('totalCapital').innerText = "$" + total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+            const blob = document.getElementById('totalBlob');
+            const blobIcon = document.getElementById('blobIcon');
+
+            // --- LÓGICA DE COLOR PROPORCIONAL ---
+            let riskPct = 0;
+            if (total > 0) {
+                riskPct = (sumOwed / total) * 100;
             }
 
-            // Círculo "Me deben"
-            donutOwed.style.strokeDasharray = `${dashOwed} 220`;
-            donutOwed.style.opacity = sumOwed > 0 ? 1 : 0;
-            
-            // Círculo "En mano"
-            document.getElementById('donutHand').style.strokeDasharray = `${dashHand} 220`;
-            document.getElementById('donutHand').style.strokeDashoffset = -dashOwed;
-            document.getElementById('donutHand').style.opacity = sumHand > 0 ? 1 : 0;
+            blob.style.setProperty('--risk', `${riskPct}%`);
 
-            document.getElementById('barOwed').style.width = (ratioOwed * 100) + "%";
-            document.getElementById('barHand').style.width = (ratioHand * 100) + "%";
-        } else {
-            // Reset cuando total es cero
-            donutOwed.style.strokeDasharray = `0 220`;
-            document.getElementById('donutHand').style.strokeDasharray = `0 220`;
-            donutOwed.style.opacity = 0;
-            document.getElementById('donutHand').style.opacity = 0;
-            
-            donutOwed.style.stroke = sageOwed;
-            barOwed.style.background = sageOwed;
-            titleOwed.style.color = sageOwed;
-            cardOwed.style.borderColor = sageOwed;
-            totalCapital.style.color = 'var(--c-white)';
-
-            iconBox.innerHTML = '<i class="fas fa-shield-halved"></i>';
-            body.classList.remove('risk-alert');
+            if (riskPct >= 50) {
+                blobIcon.className = "fa-solid fa-triangle-exclamation blob-icon";
+            } else if (riskPct > 0) {
+                blobIcon.className = "fa-solid fa-circle-exclamation blob-icon";
+            } else {
+                blobIcon.className = "fa-solid fa-shield-check blob-icon";
+            }
         }
-    }
-</script>
+
+        // --- LÓGICA DE FONDO ANIMADO ---
+        async function updateWeatherAndTheme() {
+            const hour = new Date().getHours();
+            
+            let phase = 'day';
+            if (hour >= 5 && hour < 8) phase = 'sunrise';
+            else if (hour >= 8 && hour < 18) phase = 'day';
+            else if (hour >= 18 && hour < 20) phase = 'sunset';
+            else phase = 'night';
+
+            let isRaining = false;
+            try {
+                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=16.7597&longitude=-93.1131&current_weather=true');
+                const data = await res.json();
+                const code = data.current_weather.weathercode;
+                if ([51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code)) isRaining = true;
+            } catch (e) {
+                console.log("Sin conexión. Usando fase horaria.");
+            }
+
+            applyThemes(phase, isRaining);
+        }
+
+        function applyThemes(phase, isRaining) {
+            const bg = document.getElementById('weatherBg');
+            bg.className = 'weather-bg'; // reset
+
+            if (isRaining) {
+                bg.classList.add('rain');
+                document.body.classList.add('theme-dark');
+                document.body.classList.remove('theme-light');
+            } else {
+                bg.classList.add(phase);
+                if (phase === 'night' || phase === 'sunset') {
+                    document.body.classList.add('theme-dark');
+                    document.body.classList.remove('theme-light');
+                } else {
+                    document.body.classList.add('theme-light');
+                    document.body.classList.remove('theme-dark');
+                }
+            }
+        }
+    </script>
 </body>
 </html>

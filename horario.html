@@ -5,358 +5,486 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>HORARIO</title>
     
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="apple-touch-icon" href="iconog.png">
+    
+    <!-- Fuente ultra redonda y amigable -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
     
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
     <style>
         :root {
-            --bg-app: #D9E2D5;       
-            --c-green-btn: #4A6D55;   
-            --c-green-light: #8DA391; 
-            --c-green-dark: #2C332D;  
-            --c-white: #FFFFFF;
-            --shadow-btn: 0 4px 15px rgba(74, 109, 85, 0.15);
-            --shadow-card: 0 2px 8px rgba(0,0,0,0.05);
-
-            --bd-work: #385240;    
-            --bd-blue: #5C7C8A;
-            --bd-red: #8A5C5C;
-            --bd-yellow: #8A825C;
-            --bd-green: #6B8A5C;
-            --bd-cyan: #5C878A;
-            --bd-orange: #8A6E5C;
-            --bd-purple: #735C8A;
+            /* Colores Base Cozy Pastel */
+            --bg-white: #FFFFFF;
+            --text-dark: #232220;     
+            
+            --c-pink-bg: #FFE2DE;     --c-pink-txt: #D95D56;
+            --c-purple-bg: #E8E2FF;   --c-purple-txt: #8C6CE6;
+            --c-green-bg: #E1F2E6;    --c-green-txt: #4CAF50;
+            --c-yellow-bg: #FFF1CA;   --c-yellow-txt: #E6A822;
+            
+            --c-brand-yellow: #FFB800;
+            
+            --radius-pill: 100px;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            
+            /* Variables Globales (Cambian con la fase del clima) */
+            --global-text: var(--text-dark);
+            --global-muted: #8A867D;
+            --shadow-premium: 0 12px 32px -4px rgba(35, 34, 32, 0.05), 0 4px 12px -2px rgba(35, 34, 32, 0.02);
+            --shadow-soft: 0 8px 24px rgba(0,0,0,0.06);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; font-family: 'Nunito', sans-serif; }
 
         body {
-            background-color: var(--bg-app); 
-            color: var(--c-green-dark);
+            background-color: #EAE6E1; 
+            color: var(--global-text);
             min-height: 100vh;
+            transition: color 0.8s ease, background-color 0.8s ease;
+            overflow-x: hidden;
+            padding-bottom: 50px; 
         }
 
+        body.theme-light { --global-text: #232220; --global-muted: #6B6862; }
+        body.theme-night { --global-text: #F4F3F0; --global-muted: #D0D0D0; }
+
+        /* --- FONDO ANIMADO SÚPER DETALLADO --- */
+        .weather-bg {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; transition: background 1.5s ease; overflow: hidden;
+        }
+
+        .weather-bg.sunrise { background: linear-gradient(180deg, #A8C0FF 0%, #FFD3B6 100%); }
+        .weather-bg.day { background: linear-gradient(180deg, #8FD3F4 0%, #E2F2FC 100%); }
+        .weather-bg.sunset { background: linear-gradient(180deg, #9795F0 0%, #FBC8D4 100%); }
+        .weather-bg.night { background: linear-gradient(180deg, #1A1926 0%, #2B2A3D 100%); }
+        .weather-bg.rain { background: linear-gradient(180deg, #4A5668 0%, #2A3644 100%); }
+
+        .w-sun {
+            position: absolute; border-radius: 50%;
+            transition: all 2s cubic-bezier(0.4, 0, 0.2, 1); opacity: 0;
+        }
+        .weather-bg.sunrise .w-sun { opacity: 1; width: 400px; height: 400px; bottom: -150px; left: 50%; transform: translateX(-50%); background: radial-gradient(circle, rgba(255, 154, 158, 0.8) 0%, rgba(255, 154, 158, 0) 70%); }
+        .weather-bg.day .w-sun { opacity: 1; width: 500px; height: 500px; top: -150px; right: -150px; background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 70%); }
+        .weather-bg.sunset .w-sun { opacity: 1; width: 350px; height: 350px; bottom: 5%; right: -100px; background: radial-gradient(circle, rgba(255, 117, 140, 0.8) 0%, rgba(255, 117, 140, 0) 70%); }
+
+        .w-clouds {
+            position: absolute; top: 5%; left: 0; width: 200%; height: 250px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 25" xmlns="http://www.w3.org/2000/svg"><path fill="%23ffffff" fill-opacity="0.6" d="M10 20 a5 5 0 0 1 10 0 a7 7 0 0 1 14 0 a5 5 0 0 1 10 0 q -17 -5 -34 0 z" /><path fill="%23ffffff" fill-opacity="0.4" d="M50 15 a6 6 0 0 1 12 0 a8 8 0 0 1 16 0 a6 6 0 0 1 12 0 q -20 -5 -40 0 z" /></svg>') repeat-x;
+            background-size: 50% 100%; animation: drift 40s linear infinite; opacity: 0; transition: opacity 1.5s; pointer-events: none;
+        }
+        @keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .weather-bg.sunrise .w-clouds, .weather-bg.day .w-clouds, .weather-bg.sunset .w-clouds { opacity: 1; }
+        .weather-bg.sunrise .w-clouds { filter: sepia(0.3) hue-rotate(-20deg); opacity: 0.8; }
+        .weather-bg.sunset .w-clouds { filter: sepia(0.5) hue-rotate(-30deg) saturate(1.5); opacity: 0.8; }
+
+        .w-stars {
+            position: absolute; top:0; left:0; width: 100%; height: 100%;
+            background-image: radial-gradient(2px 2px at 15% 25%, #fff, transparent), radial-gradient(2.5px 2.5px at 75% 15%, #fff, transparent), radial-gradient(1.5px 1.5px at 45% 55%, #fff, transparent), radial-gradient(2px 2px at 85% 70%, #fff, transparent), radial-gradient(2px 2px at 25% 85%, #fff, transparent);
+            opacity: 0; animation: twinkle 4s infinite alternate ease-in-out; transition: opacity 1.5s;
+        }
+        .weather-bg.night .w-stars { opacity: 0.8; }
+
+        .w-rain {
+            position: absolute; top:0; left:0; width: 100%; height: 100%;
+            background-image: repeating-linear-gradient(-15deg, transparent, transparent 18px, rgba(255,255,255,0.35) 18px, rgba(255,255,255,0.35) 20px);
+            background-size: 100% 200%; animation: pour 0.7s linear infinite; opacity: 0; transition: opacity 1.5s;
+        }
+        .weather-bg.rain .w-rain { opacity: 1; }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
         .mobile-container {
-            width: 100%; max-width: 600px; min-height: 100vh;
-            margin: 0 auto;
-            padding: calc(env(safe-area-inset-top, 40px) + 10px) 16px calc(env(safe-area-inset-bottom, 34px) + 20px) 16px;
-            display: flex; flex-direction: column; gap: 12px;
+            width: 100%; max-width: 700px; margin: 0 auto; 
+            padding: calc(env(safe-area-inset-top, 40px) + 10px) 20px 20px 20px;
+            display: flex; flex-direction: column; gap: 16px;
         }
 
-        .top-nav {
+        /* NAVEGACIÓN FLOTANTE */
+        .floating-nav {
             display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            padding: 8px 10px; border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-premium); transition: 0.5s ease;
         }
-        .back-btn {
-            width: 40px; height: 40px; border-radius: 12px;
-            background: var(--c-white); color: var(--c-green-dark);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.1rem; text-decoration: none;
-            box-shadow: var(--shadow-card);
-            transition: 0.2s;
-        }
-        .back-btn:active { transform: scale(0.95); }
-        .page-title { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.5px; }
-
-        .live-card {
-            background: var(--c-green-btn);
-            border-radius: 20px; padding: 16px;
-            box-shadow: var(--shadow-btn);
-            display: flex; flex-direction: column; gap: 12px;
-            color: var(--c-white);
-        }
-        .live-top { display: flex; justify-content: space-between; align-items: center; }
-        .badge { font-size: 0.65rem; font-weight: 800; background: var(--c-green-light); color: var(--c-white); padding: 3px 8px; border-radius: 6px; display: flex; gap: 6px; align-items: center;}
-        .clock { font-family: monospace; font-weight: 800; font-size: 1rem; }
-
-        .status-row { display: grid; grid-template-columns: 1fr 2px 1fr; gap: 10px; align-items: center; }
-        .divider { height: 45px; background: rgba(255,255,255,0.2); border-radius: 2px; }
-        .st-col { display: flex; flex-direction: column; gap: 1px; }
-        .st-label { font-size: 0.6rem; color: rgba(255,255,255,0.7); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
-        .st-val { font-size: 0.85rem; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .st-timer { font-size: 0.7rem; color: var(--bg-app); font-weight: 700; margin-top: 1px; }
-
-        .progress-bar { height: 6px; background: rgba(0,0,0,0.2); border-radius: 10px; overflow: hidden; margin-top: 2px; }
-        .progress-fill { height: 100%; background: var(--c-white); width: 0%; transition: width 1s linear; }
-
-        .day-selector {
-            display: flex; justify-content: space-between;
-            background: var(--c-white); border-radius: 16px;
-            padding: 8px; box-shadow: var(--shadow-card);
-        }
-        .day-btn {
-            width: 40px; height: 34px; display: flex; align-items: center; justify-content: center;
-            border-radius: 10px; font-weight: 700; font-size: 0.8rem;
-            color: var(--c-green-dark); cursor: pointer; transition: 0.2s;
-        }
-        .day-btn.active { background: var(--c-green-btn); color: var(--c-white); box-shadow: 0 4px 8px rgba(74, 109, 85, 0.3); }
-
-        .schedule-grid {
-            display: grid; 
-            grid-template-columns: 50px 1fr 1fr; 
-            /* Se extiende para cubrir hasta las 12am (17 horas totales desde las 7am) */
-            grid-template-rows: 20px repeat(34, 32px); 
-            gap: 4px; margin-top: 2px;
-            position: relative;
-        }
-
-        .now-indicator {
-            position: absolute; left: 0; width: 100%; height: 2px;
-            background: #ff4757; z-index: 10; pointer-events: none;
-            display: none; box-shadow: 0 0 6px #ff4757;
-        }
-        .now-indicator::after {
-            content: 'AHORA'; position: absolute; left: 0; top: -12px;
-            font-size: 0.5rem; font-weight: 900; color: #ff4757;
-        }
-
-        .col-head { text-align: center; font-size: 0.7rem; color: var(--c-green-btn); font-weight: 900; text-transform: uppercase; }
+        body.theme-night .floating-nav { background: rgba(35, 34, 32, 0.4); border-color: rgba(255, 255, 255, 0.1); }
         
-        .time-slot { 
-            display: flex; align-items: flex-start; justify-content: center; 
-            font-size: 0.6rem; color: var(--c-green-light); font-weight: 700;
-            border-top: 1px dashed rgba(44, 51, 45, 0.1); padding-top: 3px; 
+        .nav-btn {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--bg-white); color: var(--text-dark);
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer; transition: 0.2s;
+        }
+        .nav-btn:active { transform: scale(0.92); }
+        .page-title { font-size: 1.1rem; font-weight: 800; color: var(--global-text); text-transform: uppercase; letter-spacing: 1px;}
+
+        /* --- WIDGET EN VIVO (MITAD Y MITAD) --- */
+        .live-widget {
+            display: grid; grid-template-columns: 1fr 1fr;
+            background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border-radius: var(--radius-lg); overflow: hidden;
+            box-shadow: var(--shadow-premium); border: 1px solid rgba(255, 255, 255, 0.7);
+            transition: 0.5s ease;
+        }
+        body.theme-night .live-widget { background: rgba(35, 34, 32, 0.4); border-color: rgba(255, 255, 255, 0.1); }
+
+        .live-pane {
+            padding: 16px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
+        }
+        .pane-genaro { border-right: 1px dashed rgba(128,128,128,0.3); }
+        
+        .st-name { font-size: 0.9rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: var(--global-text); display: flex; align-items: center; gap: 6px;}
+        .st-name i { opacity: 0.6; }
+        .st-event { font-size: 1.25rem; font-weight: 800; color: var(--global-text); line-height: 1.2; margin-top: 4px; }
+        .st-time { font-size: 0.8rem; font-weight: 700; color: var(--global-muted); }
+
+        .is-live { color: var(--c-green-txt); font-weight: 900; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+        /* --- SELECTOR DE DÍAS --- */
+        .day-selector {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            padding: 10px; border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-premium); border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        body.theme-night .day-selector { background: rgba(35, 34, 32, 0.3); border-color: rgba(255, 255, 255, 0.1); }
+
+        .day-btn {
+            width: 44px; height: 44px; border-radius: 50%; border: none;
+            background: transparent; color: var(--global-text);
+            font-size: 1rem; font-weight: 800; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .day-btn:active { transform: scale(0.9); }
+        .day-btn.active {
+            background: var(--c-purple-txt); color: #FFF;
+            box-shadow: 0 6px 16px rgba(140, 108, 230, 0.3); transform: scale(1.1);
         }
 
-        .class-card {
-            border-radius: 10px; padding: 6px 8px; 
-            display: flex; flex-direction: column; justify-content: center;
-            position: relative; box-shadow: var(--shadow-card); overflow: hidden;
-            color: var(--c-white);
-            opacity: 0.95;
+        /* --- INFO DEL DÍA --- */
+        .day-info { text-align: center; margin-top: 5px; margin-bottom: 5px; }
+        .day-title { font-size: 1.8rem; font-weight: 900; color: var(--global-text); letter-spacing: -0.5px; text-transform: capitalize;}
+        
+        /* --- CALENDARIO 2 COLUMNAS --- */
+        .schedule-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start;
         }
-        .cc-name { font-size: 0.7rem; font-weight: 800; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .cc-time { font-size: 0.55rem; font-weight: 600; opacity: 0.85; margin-top: 2px; }
-        .cc-room { position: absolute; top: 4px; right: 4px; font-size: 0.5rem; font-weight: 900; background: rgba(0,0,0,0.2); padding: 2px 4px; border-radius: 4px; }
 
-        .bd-work { background: var(--bd-work); }
-        .bd-blue { background: var(--bd-blue); }
-        .bd-red { background: var(--bd-red); }
-        .bd-yellow { background: var(--bd-yellow); color: var(--c-white); }
-        .bd-green { background: var(--bd-green); }
-        .bd-cyan { background: var(--bd-cyan); }
-        .bd-orange { background: var(--bd-orange); }
-        .bd-purple { background: var(--bd-purple); }
+        .sched-col { display: flex; flex-direction: column; gap: 12px; }
+
+        .col-header {
+            background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            font-size: 1rem; font-weight: 900; text-align: center; color: var(--global-text);
+            padding: 8px; border-radius: var(--radius-pill); border: 1px solid rgba(255,255,255,0.5);
+        }
+        body.theme-night .col-header { background: rgba(35, 34, 32, 0.4); border-color: rgba(255,255,255,0.1); }
+
+        .compact-card {
+            background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--radius-lg); padding: 16px;
+            display: flex; flex-direction: column; gap: 8px;
+            box-shadow: var(--shadow-soft); border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: 0.3s; position: relative; overflow: hidden;
+            color: var(--text-dark); /* Texto oscuro para contraste en pastel */
+        }
+        body.theme-night .compact-card { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.15); color: #FFF;}
+
+        .c-time { font-size: 0.8rem; font-weight: 800; opacity: 0.7; display: flex; justify-content: space-between; align-items: center;}
+        
+        .c-title { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 8px; line-height: 1.2; margin-top: 2px;}
+        .c-icon {
+            width: 34px; height: 34px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 0.95rem; flex-shrink: 0;
+        }
+
+        /* Colores de Actividades */
+        .type-work .c-icon { background: var(--c-yellow-bg); color: var(--c-yellow-txt); }
+        .type-school .c-icon { background: var(--c-purple-bg); color: var(--c-purple-txt); }
+        .type-vanesa .c-icon { background: var(--c-pink-bg); color: var(--c-pink-txt); }
+
+        /* Estado en Curso */
+        .compact-card.current {
+            border: 2px solid var(--c-green-txt); background: var(--bg-white); color: var(--text-dark);
+            transform: scale(1.02); box-shadow: 0 8px 20px rgba(76, 175, 80, 0.15);
+        }
+        body.theme-night .compact-card.current { background: #252438; color: #FFF; }
+
+        /* ESTADO VACÍO */
+        .empty-state {
+            text-align: center; color: var(--global-muted); font-weight: 700; padding: 30px 10px;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            background: rgba(128,128,128,0.05); border-radius: var(--radius-lg);
+        }
+        .empty-state i { font-size: 2.5rem; color: var(--c-brand-yellow); opacity: 0.7; margin-bottom: 5px; }
 
     </style>
 </head>
-<body>
+<body id="bodyTag">
 
-    <div class="mobile-container">
-        <header class="top-nav">
-            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
-            <div class="page-title">Sincronización</div>
-            <div style="width: 40px;"></div>
-        </header>
-
-        <div class="live-card">
-            <div class="live-top">
-                <span class="badge"><i class="fa-solid fa-heart"></i> <span id="anniversaryCounter">...</span></span>
-                <span class="clock" id="clock">--:-- --</span>
-            </div>
-            <div class="status-row">
-                <div class="st-col">
-                    <span class="st-label">TÚ</span>
-                    <span class="st-val" id="myStatus">...</span>
-                    <span class="st-timer" id="myTimer">--</span>
-                </div>
-                <div class="divider"></div>
-                <div class="st-col" style="text-align: right;">
-                    <span class="st-label">VANESSA</span>
-                    <span class="st-val" id="herStatus">...</span>
-                    <span class="st-timer" id="herTimer">--</span>
-                </div>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" id="classProgress"></div></div>
-        </div>
-
-        <div class="day-selector">
-            <div class="day-btn" onclick="setDay(1)" id="btn-1">LUN</div>
-            <div class="day-btn" onclick="setDay(2)" id="btn-2">MAR</div>
-            <div class="day-btn" onclick="setDay(3)" id="btn-3">MIÉ</div> 
-            <div class="day-btn" onclick="setDay(4)" id="btn-4">JUE</div>
-            <div class="day-btn" onclick="setDay(5)" id="btn-5">VIE</div>
-            <div class="day-btn" onclick="setDay(6)" id="btn-6">SÁB</div>
-        </div>
-
-        <div class="schedule-grid" id="mainScheduleGrid">
-            <div id="nowLine" class="now-indicator"></div>
-        </div>
+    <!-- FONDO ANIMADO DE CLIMA / HORA -->
+    <div id="weatherBg" class="weather-bg day">
+        <div class="w-sun"></div>
+        <div class="w-clouds"></div>
+        <div class="w-stars"></div>
+        <div class="w-rain"></div>
     </div>
 
-<script>
-    const BASE_HOUR = 7;
-
-    const db = {
-        1: { 
-            me: [{ s: 7.5, d: 6, n: "Trabajo", c: "bd-work" }, { s: 18, d: 1, n: "Ecuaciones Dif.", c: "bd-red", r: "E10" }], 
-            she: [{ s: 14, d: 2, n: "Costos Emp.", c: "bd-yellow" }, { s: 16, d: 1, n: "Hab. Directivas", c: "bd-green" }, { s: 17, d: 2, n: "Probabilidad", c: "bd-orange" }, { s: 19, d: 2, n: "Marco Legal", c: "bd-cyan" }] 
-        },
-        2: { 
-            me: [{ s: 7.5, d: 5.5, n: "Trabajo", c: "bd-work" }, { s: 14, d: 2, n: "POO", c: "bd-blue", r: "ED6" }, { s: 18, d: 2, n: "Ecuaciones Dif.", c: "bd-red", r: "Q4" }], 
-            she: [{ s: 14, d: 1, n: "Costos Emp.", c: "bd-yellow" }, { s: 15, d: 2, n: "Mercadotecnia", c: "bd-purple" }, { s: 17, d: 2, n: "Álgebra Lineal", c: "bd-blue" }] 
-        },
-        3: { 
-            me: [{ s: 7.5, d: 6, n: "Trabajo", c: "bd-work" }], 
-            she: [{ s: 14, d: 1, n: "Costos Emp.", c: "bd-yellow" }, { s: 15, d: 1, n: "Mercadotecnia", c: "bd-purple" }, { s: 16, d: 2, n: "Economía Emp.", c: "bd-red" }, { s: 18, d: 1, n: "Marco Legal", c: "bd-cyan" }, { s: 19, d: 1, n: "Álgebra Lineal", c: "bd-blue" }, { s: 20, d: 1, n: "Hab. Directivas", c: "bd-green" }] 
-        },
-        4: { 
-            me: [{ s: 7.5, d: 6, n: "Trabajo", c: "bd-work" }, { s: 17, d: 2, n: "POO", c: "bd-blue", r: "Q4" }, { s: 18, d: 4, n: "Trabajo", c: "bd-work" }, { s: 19, d: 2, n: "Ecuaciones Dif.", r: "E9", c: "bd-red" }], 
-            she: [{ s: 14, d: 1, n: "Hab. Directivas", c: "bd-green" }, { s: 15, d: 2, n: "Mercadotecnia", c: "bd-purple" }, { s: 17, d: 2, n: "Probabilidad", c: "bd-orange" }, { s: 19, d: 2, n: "Economía Emp.", c: "bd-red" }] 
-        },
-        5: { 
-            me: [{ s: 7.5, d: 5.5, n: "Trabajo", c: "bd-work" }, { s: 14, d: 1, n: "POO", c: "bd-blue", r: "E10" }], 
-            she: [{ s: 14, d: 1, n: "Costos Emp.", c: "bd-yellow" }, { s: 15, d: 1, n: "Hab. Directivas", c: "bd-green" }, { s: 16, d: 2, n: "Economía Emp.", c: "bd-red" }, { s: 18, d: 2, n: "Probabilidad", c: "bd-orange" }, { s: 20, d: 1, n: "Álgebra Lineal", c: "bd-blue" }] 
-        },
-        6: { 
-            me: [{ s: 7.5, d: 7, n: "Trabajo", c: "bd-work" }], 
-            she: [{ s: 12, d: 12, n: "Trabajo", c: "bd-work" }] // Vanessa: 12pm a 12am
-        }
-    };
-
-    let currentDayIdx = new Date().getDay();
-    if (currentDayIdx === 0) currentDayIdx = 1;
-
-    document.addEventListener('DOMContentLoaded', () => {
-        updateCounter();
-        setDay(currentDayIdx);
-        updateLiveStatus();
-        setInterval(updateLiveStatus, 30000); 
-    });
-
-    function updateCounter() {
-        const startDate = new Date('2026-04-15T00:00:00');
-        const diffDays = Math.floor(Math.abs(new Date() - startDate) / (1000 * 60 * 60 * 24));
-        document.getElementById('anniversaryCounter').innerText = `${diffDays} DÍAS`;
-    }
-
-    function setDay(idx) {
-        currentDayIdx = idx;
-        document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById(`btn-${idx}`).classList.add('active');
-        renderSchedule(idx);
-    }
-
-    function formatTime12h(decimalHour) {
-        const h = Math.floor(decimalHour);
-        const m = Math.round((decimalHour - h) * 60);
-        const ampm = h >= 12 && h < 24 ? 'p' : (h >= 24 ? 'a' : 'a');
-        const displayH = h % 12 || 12;
-        const displayM = m.toString().padStart(2, '0');
-        return `${displayH}:${displayM}${ampm}`;
-    }
-
-    function renderSchedule(idx) {
-        const container = document.getElementById('mainScheduleGrid');
-        const nowLine = document.getElementById('nowLine');
-        container.innerHTML = '';
-        container.appendChild(nowLine);
+    <div class="mobile-container">
         
-        container.innerHTML += `<div class="col-head">HR</div><div class="col-head">TÚ</div><div class="col-head">VANESSA</div>`;
-        
-        // De 7am a 12am = 17 horas
-        for(let i = 0; i <= 17; i++) {
-            const hour = BASE_HOUR + i;
-            const startRow = (i * 2) + 2; 
-            container.innerHTML += `<div class="time-slot" style="grid-row: ${startRow} / span 2">${formatTime12h(hour)}</div>`;
-        }
+        <!-- NAVEGACIÓN FLOTANTE -->
+        <nav class="floating-nav">
+            <a href="index.html" class="nav-btn"><i class="fa-solid fa-arrow-left"></i></a>
+            <span class="page-title">Agenda</span>
+            <div class="nav-btn" onclick="jumpToToday()"><i class="fa-solid fa-calendar-day"></i></div>
+        </nav>
 
-        const renderCards = (classes, colIndex) => {
-            if(!classes) return;
-            classes.forEach(cls => {
-                const startRow = ((cls.s - BASE_HOUR) * 2) + 2;
-                const rowSpan = cls.d * 2;
-                const room = cls.r ? `<div class="cc-room">${cls.r}</div>` : '';
-                container.innerHTML += `
-                    <div class="class-card ${cls.c}" style="grid-column: ${colIndex}; grid-row: ${startRow} / span ${rowSpan}">
-                        ${room}
-                        <div class="cc-name">${cls.n}</div>
-                        <div class="cc-time">${formatTime12h(cls.s)} - ${formatTime12h(cls.s+cls.d)}</div>
-                    </div>`;
-            });
+        <!-- WIDGET EN VIVO (Mitad y Mitad) -->
+        <div class="live-widget">
+            <div class="live-pane pane-genaro" id="liveGenaro">
+                <!-- Se llena con JS -->
+            </div>
+            <div class="live-pane pane-vanesa" id="liveVanesa">
+                <!-- Se llena con JS -->
+            </div>
+        </div>
+
+        <!-- SELECTOR DE DÍAS (Sin domingo) -->
+        <div class="day-selector" id="daySelector">
+            <button class="day-btn" onclick="selectDay(1)">L</button>
+            <button class="day-btn" onclick="selectDay(2)">M</button>
+            <button class="day-btn" onclick="selectDay(3)">M</button>
+            <button class="day-btn" onclick="selectDay(4)">J</button>
+            <button class="day-btn" onclick="selectDay(5)">V</button>
+            <button class="day-btn" onclick="selectDay(6)">S</button>
+        </div>
+
+        <!-- INFO DEL DÍA -->
+        <div class="day-info">
+            <div class="day-title" id="dayTitle">Lunes</div>
+        </div>
+
+        <!-- CALENDARIO 2 COLUMNAS -->
+        <div class="schedule-grid">
+            <div class="sched-col" id="colGenaro"></div>
+            <div class="sched-col" id="colVanesa"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- BASE DE DATOS DE HORARIOS ---
+        const dbGenaro = {
+            1: [{ s: 8, d: 3, n: "Escuela" }, { s: 12, d: 4, n: "Trabajo" }], 
+            2: [{ s: 8, d: 3, n: "Escuela" }, { s: 12, d: 4, n: "Trabajo" }], 
+            3: [{ s: 8, d: 3, n: "Escuela" }, { s: 12, d: 4, n: "Trabajo" }], 
+            4: [{ s: 8, d: 3, n: "Escuela" }, { s: 12, d: 4, n: "Trabajo" }], 
+            5: [{ s: 8, d: 3, n: "Escuela" }, { s: 12, d: 4, n: "Trabajo" }], 
+            6: [{ s: 7.5, d: 14.5, n: "Trabajo" }], // Sábado: 7:30am a 10:00pm
+            0: []
         };
 
-        renderCards(db[idx]?.me, 2);
-        renderCards(db[idx]?.she, 3);
-        updateNowIndicator();
-    }
+        const dbVanesa = {
+            1: [{ s: 7, d: 9.5, n: "Trabajo" }], 
+            2: [{ s: 7, d: 9.5, n: "Trabajo" }],
+            3: [{ s: 7, d: 9.5, n: "Trabajo" }],
+            4: [{ s: 7, d: 9.5, n: "Trabajo" }],
+            5: [{ s: 7, d: 9.5, n: "Trabajo" }],
+            6: [{ s: 7, d: 9.5, n: "Trabajo" }],
+            0: []
+        };
 
-    function updateNowIndicator() {
-        const now = new Date();
-        const currentDecimal = now.getHours() + (now.getMinutes() / 60);
-        const line = document.getElementById('nowLine');
+        const dayNames = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+        let currentSelectedDay = new Date().getDay();
         
-        if (currentDecimal >= BASE_HOUR && currentDecimal <= 24) {
-            const rowHeight = 32 + 4; 
-            const startOffset = 20 + 4; 
-            const topPos = startOffset + ((currentDecimal - BASE_HOUR) * 2 * rowHeight);
+        // Si hoy es Domingo (0), lo pasamos al Lunes (1) visualmente en el calendario
+        if (currentSelectedDay === 0) currentSelectedDay = 1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            selectDay(currentSelectedDay);
+            updateWeatherAndTheme();
+            setInterval(updateWeatherAndTheme, 600000); 
+            setInterval(() => {
+                renderSchedule();
+                updateLiveWidget();
+            }, 60000); // Refresco visual cada minuto
+        });
+
+        // --- LÓGICA DE CLIMA Y TEMAS ---
+        async function updateWeatherAndTheme() {
+            const hour = new Date().getHours();
+            let phase = 'day';
             
-            line.style.top = topPos + "px";
-            line.style.display = "block";
-        } else {
-            line.style.display = "none";
-        }
-    }
+            if (hour >= 5 && hour < 8) phase = 'sunrise';
+            else if (hour >= 8 && hour < 18) phase = 'day';
+            else if (hour >= 18 && hour < 20) phase = 'sunset';
+            else phase = 'night';
 
-    function getTimeDiffText(targetDecimal, currentDecimal) {
-        const diffMins = Math.round((targetDecimal - currentDecimal) * 60);
-        const h = Math.floor(diffMins / 60);
-        const m = diffMins % 60;
-        if (h > 0) return `${h}h ${m}m`;
-        return `${m} min`;
-    }
+            let isRaining = false;
+            try {
+                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=16.7597&longitude=-93.1131&current_weather=true');
+                const data = await res.json();
+                const code = data.current_weather.weathercode;
+                if ([51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code)) isRaining = true;
+            } catch (e) {}
 
-    function updateLiveStatus() {
-        const now = new Date();
-        const currentDecimal = now.getHours() + (now.getMinutes() / 60);
-        const day = now.getDay();
+            const bg = document.getElementById('weatherBg');
+            bg.className = 'weather-bg'; 
 
-        document.getElementById('clock').innerText = now.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit', hour12:true});
-
-        const updatePerson = (statusId, timerId, schedule) => {
-            if(!schedule || schedule.length === 0) {
-                document.getElementById(statusId).innerText = "Libre";
-                document.getElementById(timerId).innerText = "";
-                return;
-            }
-
-            const sorted = [...schedule].sort((a,b) => a.s - b.s);
-            let currentClass = sorted.find(c => currentDecimal >= c.s && currentDecimal < (c.s + c.d));
-            
-            if(currentClass) {
-                document.getElementById(statusId).innerText = currentClass.n;
-                const endDecimal = currentClass.s + currentClass.d;
-                document.getElementById(timerId).innerText = `Termina en ${getTimeDiffText(endDecimal, currentDecimal)}`;
+            if (isRaining) {
+                bg.classList.add('rain');
+                document.body.classList.add('theme-night'); document.body.classList.remove('theme-light');
             } else {
-                document.getElementById(statusId).innerText = "Libre";
-                const nextClass = sorted.find(c => c.s > currentDecimal);
-                if(nextClass) {
-                    document.getElementById(timerId).innerText = `Sigue: ${nextClass.n} en ${getTimeDiffText(nextClass.s, currentDecimal)}`;
+                bg.classList.add(phase);
+                if (phase === 'night' || phase === 'sunset') {
+                    document.body.classList.add('theme-night'); document.body.classList.remove('theme-light');
                 } else {
-                    document.getElementById(timerId).innerText = "Jornada terminada";
+                    document.body.classList.add('theme-light'); document.body.classList.remove('theme-night');
                 }
             }
-        };
-
-        updatePerson('myStatus', 'myTimer', db[day]?.me);
-        updatePerson('herStatus', 'herTimer', db[day]?.she);
-
-        const myActive = db[day]?.me?.slice().reverse().find(c => currentDecimal >= c.s && currentDecimal < (c.s + c.d));
-        const herActive = db[day]?.she?.slice().reverse().find(c => currentDecimal >= c.s && currentDecimal < (c.s + c.d));
-        let active = myActive || herActive;
-        
-        if(active) {
-            const passedDecimal = currentDecimal - active.s;
-            const pct = Math.min(100, Math.max(0, (passedDecimal / active.d) * 100));
-            document.getElementById('classProgress').style.width = `${pct}%`;
-        } else {
-            document.getElementById('classProgress').style.width = '0%';
         }
-        
-        updateNowIndicator();
-    }
-</script>
+
+        // --- LÓGICA DE HORARIO ---
+        function formatTime(decimal) {
+            const hrs = Math.floor(decimal);
+            const mins = Math.round((decimal - hrs) * 60);
+            const ampm = hrs >= 12 ? 'PM' : 'AM';
+            let h12 = hrs % 12;
+            if (h12 === 0) h12 = 12;
+            return `${String(h12).padStart(2, '0')}:${String(mins).padStart(2, '0')} ${ampm}`;
+        }
+
+        function getTimeDiff(targetDecimal, currentDecimal) {
+            const diff = targetDecimal - currentDecimal;
+            const totalMins = Math.round(diff * 60);
+            const h = Math.floor(totalMins / 60);
+            const m = totalMins % 60;
+            if (h > 0) return `${h}h ${m}m`;
+            return `${m}m`;
+        }
+
+        function jumpToToday() {
+            let today = new Date().getDay();
+            if (today === 0) today = 1; 
+            selectDay(today);
+        }
+
+        function selectDay(dayIndex) {
+            currentSelectedDay = dayIndex;
+            
+            const buttons = document.querySelectorAll('.day-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            const btnIndex = dayIndex - 1;
+            if (buttons[btnIndex]) buttons[btnIndex].classList.add('active');
+
+            document.getElementById('dayTitle').innerText = dayNames[dayIndex];
+            
+            if (navigator.vibrate) navigator.vibrate(10);
+            renderSchedule();
+            updateLiveWidget();
+        }
+
+        // --- WIDGET EN VIVO ---
+        function getStatus(events, currentHour) {
+            if (!events || events.length === 0) return { type: 'free', text: 'Libre' };
+            const sorted = [...events].sort((a,b) => a.s - b.s);
+            const cur = sorted.find(e => currentHour >= e.s && currentHour < (e.s + e.d));
+            const nxt = sorted.find(e => e.s > currentHour);
+            
+            if (cur) return { type: 'live', title: cur.n, sub: `Termina en ${getTimeDiff(cur.s + cur.d, currentHour)}` };
+            if (nxt) return { type: 'next', title: nxt.n, sub: `Inicia en ${getTimeDiff(nxt.s, currentHour)}` };
+            return { type: 'done', text: 'Jornada lista' };
+        }
+
+        function updateLiveWidget() {
+            const now = new Date();
+            const realDay = now.getDay();
+            const currentHour = now.getHours() + (now.getMinutes() / 60);
+
+            const statGenaro = getStatus(dbGenaro[realDay], currentHour);
+            const statVanesa = getStatus(dbVanesa[realDay], currentHour);
+
+            const renderPane = (name, stat, icon) => {
+                let content = '';
+                if (stat.type === 'live') {
+                    content = `<div class="st-event is-live">${stat.title}</div><div class="st-time">${stat.sub}</div>`;
+                } else if (stat.type === 'next') {
+                    content = `<div class="st-event">${stat.title}</div><div class="st-time"><i class="fa-regular fa-clock"></i> ${stat.sub}</div>`;
+                } else {
+                    content = `<div class="st-event" style="opacity:0.6;"><i class="fa-solid fa-mug-hot"></i></div><div class="st-time">${stat.text}</div>`;
+                }
+                return `<div class="st-name"><i class="fa-solid ${icon}"></i> ${name}</div>${content}`;
+            };
+
+            document.getElementById('liveGenaro').innerHTML = renderPane('Genaro', statGenaro, 'fa-user');
+            document.getElementById('liveVanesa').innerHTML = renderPane('Vanesa', statVanesa, 'fa-heart');
+        }
+
+        // --- RENDER COLUMNAS ---
+        function renderSchedule() {
+            const colGenaro = document.getElementById('colGenaro');
+            const colVanesa = document.getElementById('colVanesa');
+
+            colGenaro.innerHTML = renderColumnHTML('Genaro', dbGenaro[currentSelectedDay]);
+            colVanesa.innerHTML = renderColumnHTML('Vanesa', dbVanesa[currentSelectedDay]);
+        }
+
+        function renderColumnHTML(name, events) {
+            let html = `<div class="col-header">${name}</div>`;
+            
+            if (!events || events.length === 0) {
+                html += `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-mug-hot"></i>
+                        <span>Día Libre</span>
+                    </div>`;
+                return html;
+            }
+
+            const now = new Date();
+            const isToday = now.getDay() === currentSelectedDay;
+            const currentHour = now.getHours() + (now.getMinutes() / 60);
+
+            const sorted = [...events].sort((a,b) => a.s - b.s);
+
+            sorted.forEach(ev => {
+                const startStr = formatTime(ev.s);
+                const endStr = formatTime(ev.s + ev.d);
+                const isOngoing = isToday && (currentHour >= ev.s && currentHour < (ev.s + ev.d));
+
+                let typeClass = 'type-work';
+                let iconClass = 'fa-briefcase';
+                
+                if (ev.n.toLowerCase().includes('escuela')) { 
+                    typeClass = 'type-school'; iconClass = 'fa-graduation-cap'; 
+                }
+                if (name === 'Vanesa') { 
+                    typeClass = 'type-vanesa'; 
+                }
+
+                html += `
+                    <div class="compact-card ${isOngoing ? 'current' : ''} ${typeClass}">
+                        <div class="c-time">
+                            <span>${startStr}</span>
+                            <i class="fa-solid fa-arrow-right-long" style="opacity:0.3; font-size:0.7rem;"></i>
+                            <span>${endStr}</span>
+                        </div>
+                        <div class="c-title">
+                            <div class="c-icon"><i class="fa-solid ${iconClass}"></i></div>
+                            <span>${ev.n}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            return html;
+        }
+    </script>
 </body>
 </html>
